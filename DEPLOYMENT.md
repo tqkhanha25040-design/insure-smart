@@ -6,7 +6,7 @@
 
 1. Tạo project tại Supabase.
 2. Mở **SQL Editor**, chạy nội dung trong `supabase_schema.sql`.
-3. Trong **Project Settings → API**, sao chép Project URL và `service_role` key. Giữ kín `service_role` key.
+3. Trong **Project Settings → API Keys**, sao chép Project URL và Secret key (`sb_secret_...`). Giữ kín Secret key.
 
 ## 2. Đưa mã nguồn lên GitHub
 
@@ -31,7 +31,7 @@ Không đẩy thư mục môi trường ảo hoặc file secrets; `.gitignore` �
 
    ```toml
    SUPABASE_URL = "https://your-project.supabase.co"
-   SUPABASE_SERVICE_ROLE_KEY = "your-service-role-key"
+   SUPABASE_SECRET_KEY = "sb_secret_your-secret-key"
    ```
 
 4. Deploy ứng dụng. Streamlit sẽ cấp URL để chia sẻ.

@@ -582,7 +582,7 @@ def render_leaderboard(total_score: float):
     if config is None:
         st.warning(
             "Bảng xếp hạng chưa được cấu hình. Chủ ứng dụng cần thêm "
-            "SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY vào Streamlit Secrets."
+            "SUPABASE_URL và SUPABASE_SECRET_KEY vào Streamlit Secrets."
         )
         return
 

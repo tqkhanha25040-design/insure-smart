@@ -12,10 +12,7 @@ class LeaderboardError(RuntimeError):
 def get_supabase_config():
     try:
         url = os.environ.get("SUPABASE_URL") or st.secrets["SUPABASE_URL"]
-        key = (
-            os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
-            or st.secrets["SUPABASE_SERVICE_ROLE_KEY"]
-        )
+        key = os.environ.get("SUPABASE_SECRET_KEY") or st.secrets["SUPABASE_SECRET_KEY"]
     except (KeyError, StreamlitSecretNotFoundError):
         return None
     if not url or not key:
@@ -36,7 +33,6 @@ def submit_score(
             params={"on_conflict": "submission_id"},
             headers={
                 "apikey": key,
-                "Authorization": f"Bearer {key}",
                 "Content-Type": "application/json",
                 "Prefer": "resolution=merge-duplicates,return=minimal",
             },
@@ -66,7 +62,6 @@ def get_top_scores(config: tuple[str, str]) -> list[dict]:
             },
             headers={
                 "apikey": key,
-                "Authorization": f"Bearer {key}",
             },
             timeout=10,
         )

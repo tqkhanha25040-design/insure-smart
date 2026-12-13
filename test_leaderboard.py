@@ -22,6 +22,11 @@ class LeaderboardTests(unittest.TestCase):
         )
         self.assertEqual(post.call_args.kwargs["params"], {"on_conflict": "submission_id"})
         self.assertEqual(
+            post.call_args.kwargs["headers"]["apikey"],
+            "test-service-key",
+        )
+        self.assertNotIn("Authorization", post.call_args.kwargs["headers"])
+        self.assertEqual(
             post.call_args.kwargs["json"],
             {
                 "submission_id": "game-id",

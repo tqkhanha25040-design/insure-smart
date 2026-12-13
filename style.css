@@ -1,0 +1,520 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* 1. Nền tổng thể & Font */
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #FFF7FA;
+    color: #493542;
+}
+
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(ellipse at 8% 4%, rgba(255, 220, 235, 0.62), transparent 30rem),
+        linear-gradient(180deg, #FFF8FB 0%, #FFFCFE 55%, #FFF7FA 100%);
+}
+
+[data-testid="stHeader"] {
+    background: rgba(255, 248, 251, 0.88);
+}
+
+h1, h2, h3, h4 {
+    color: #713C59;
+}
+
+.block-container {
+    max-width: 1020px !important;
+    padding-top: 2.4rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* 2. Hero Banner đầu trang */
+.insure-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(130deg, #A94776 0%, #D96F9F 52%, #F2A5BF 100%);
+    color: #FFFFFF;
+    padding: 32px 148px 32px 36px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    border-radius: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 14px 32px rgba(178, 73, 123, 0.19);
+}
+
+.insure-hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.insure-hero-badge::before {
+    content: "♡ ";
+}
+
+.insure-hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #FFFFFF;
+}
+
+.insure-hero p {
+    margin: 0;
+    font-size: 14.5px;
+    color: #FFF0F6;
+    line-height: 1.5;
+}
+
+.player-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+    padding: 8px 18px 8px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 18px rgba(100, 34, 69, 0.16);
+}
+
+.player-avatar {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: #FCE5EF;
+    color: #B64D7E;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.player-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.player-label {
+    color: #A36A83;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.player-name {
+    color: #713C59;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.final-score-card {
+    margin: 24px 0;
+    padding: 28px 20px;
+    border: 1px solid #EBC9D9;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #FFF0F6 100%);
+    box-shadow: 0 12px 28px rgba(169, 71, 118, 0.12);
+    text-align: center;
+}
+
+.final-score-label {
+    color: #A36A83;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.final-player-name {
+    margin: 6px 0 22px;
+    color: #713C59;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.final-score-value {
+    margin-top: 4px;
+    color: #B64D7E;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.final-score-value span {
+    color: #844765;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* 3. Thanh tiến trình 4 vòng (Stepper) */
+.stepper-wrap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.step-item {
+    background: #FFFFFF;
+    border: 1px solid #F2DDE7;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(146, 77, 111, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    margin: 0 auto 7px;
+    border: 1px solid #F4D6E4;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #FFF0F6 100%);
+    box-shadow: 0 4px 10px rgba(146, 77, 111, 0.1);
+    font-size: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-item.active .step-icon {
+    transform: rotate(-7deg) scale(1.08);
+    border-color: #E8A6C2;
+    box-shadow: 0 5px 12px rgba(217, 111, 159, 0.2);
+}
+
+.step-item.done .step-icon {
+    background: linear-gradient(145deg, #FFF8FB 0%, #FCE5EF 100%);
+}
+
+.step-item.active {
+    background: #FFF0F6;
+    border: 2px solid #D96F9F;
+    box-shadow: 0 6px 16px rgba(217, 111, 159, 0.17);
+}
+
+.step-item.done {
+    background: #FFF8FB;
+    border-color: #E8B4CB;
+}
+
+.step-num {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9B7488;
+}
+
+.step-item.active .step-num { color: #A94776; }
+.step-item.done .step-num { color: #B45D86; }
+
+.step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #57364A;
+    margin-top: 2px;
+}
+
+.hero-sticker {
+    position: absolute;
+    top: 50%;
+    right: 34px;
+    display: flex;
+    width: 96px;
+    min-height: 96px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    border-radius: 24px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #FFF0F6 100%);
+    box-shadow: 0 10px 24px rgba(91, 35, 63, 0.22);
+    color: #844765;
+    transform: translateY(-50%) rotate(7deg);
+    animation: sticker-float 3s ease-in-out infinite;
+}
+
+.hero-corner-decor {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    font-size: 24px;
+    line-height: 1;
+    filter: drop-shadow(0 3px 5px rgba(91, 35, 63, 0.18));
+}
+
+.hero-corner-top-left {
+    top: 10px;
+    left: 12px;
+    transform: rotate(-15deg);
+}
+
+.hero-corner-top-right {
+    top: 12px;
+    right: 14px;
+    transform: rotate(12deg);
+}
+
+.hero-corner-bottom-left {
+    bottom: 12px;
+    left: 16px;
+    transform: rotate(-9deg);
+}
+
+.hero-corner-bottom-right {
+    right: 16px;
+    bottom: 12px;
+    transform: rotate(10deg);
+}
+
+.hero-sticker {
+    z-index: 2;
+}
+
+.hero-sticker span {
+    font-size: 38px;
+    line-height: 1;
+}
+
+.hero-sticker small {
+    max-width: 82px;
+    color: #A94776;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+@keyframes sticker-float {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -5px; }
+}
+
+/* 4. Thẻ Card Fintech (Dùng cho Tình huống R2, Gói BH R3, Sự cố R4) */
+.fintech-card {
+    background: #FFFFFF;
+    border: 1px solid #F1DDE6;
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    box-shadow: 0 5px 16px rgba(124, 66, 94, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fintech-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(124, 66, 94, 0.1);
+}
+
+.fintech-card.danger {
+    border-left: 5px solid #E2789F;
+    background: #FFF8FB;
+}
+
+.card-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: #FFF0F6;
+    color: #A94776;
+    margin-bottom: 8px;
+}
+
+.card-tag.mandatory {
+    background: #FFF0F4;
+    color: #C04D74;
+}
+
+.card-tag.comprehensive {
+    background: #F1FAF5;
+    color: #3F8762;
+}
+
+.card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #57364A;
+    margin-bottom: 6px;
+}
+
+.card-desc {
+    font-size: 14px;
+    color: #725C69;
+    line-height: 1.55;
+}
+
+/* 5. Hộp Metric & Nút bấm */
+div[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #F1DDE6;
+    border-radius: 16px;
+    padding: 14px 18px;
+    box-shadow: 0 5px 16px rgba(124, 66, 94, 0.06);
+}
+
+div.stButton > button[kind="primary"],
+div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
+    background: linear-gradient(135deg, #C45689 0%, #A94776 100%);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 600;
+    box-shadow: 0 5px 14px rgba(169, 71, 118, 0.24);
+    transition: all 0.2s ease;
+}
+
+div.stButton > button[kind="primary"]:hover,
+div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
+    background: linear-gradient(135deg, #B64D7E 0%, #913B67 100%);
+    box-shadow: 0 7px 18px rgba(169, 71, 118, 0.3);
+}
+
+div.stButton > button,
+[data-testid="stFormSubmitButton"] > button,
+[data-testid="stDownloadButton"] > button {
+    border-radius: 12px;
+    border-color: #E9C9D8;
+    color: #844765;
+    transition: all 0.18s ease;
+}
+
+div.stButton > button:hover,
+[data-testid="stFormSubmitButton"] > button:hover,
+[data-testid="stDownloadButton"] > button:hover {
+    border-color: #D96F9F;
+    color: #A94776;
+    background: #FFF4F8;
+}
+
+div[data-testid="stTextInput"] input,
+div[data-testid="stNumberInput"] input,
+div[data-testid="stTextArea"] textarea,
+div[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    border-radius: 12px;
+    border-color: #EBD8E1;
+    background-color: #FFFEFF;
+}
+
+div[data-testid="stTextInput"] input:focus,
+div[data-testid="stNumberInput"] input:focus,
+div[data-testid="stTextArea"] textarea:focus {
+    border-color: #D96F9F;
+    box-shadow: 0 0 0 1px #D96F9F;
+}
+
+div[data-testid="stAlert"] {
+    border-radius: 14px;
+    border: 1px solid #F0C8DA !important;
+    background: #FFF0F6 !important;
+    color: #713C59 !important;
+}
+
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] li {
+    color: #713C59 !important;
+}
+
+div[data-testid="stAlertContainer"] {
+    background: #FFF0F6 !important;
+    color: #713C59 !important;
+}
+
+div[data-testid^="stAlertContent"] {
+    color: #713C59 !important;
+}
+
+div[data-testid="stCheckbox"] label,
+div[data-testid="stRadio"] label {
+    color: #57364A;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: #F0DCE5;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.82);
+}
+
+@media (max-width: 640px) {
+    .block-container {
+        padding: 1.2rem 1rem 2rem !important;
+    }
+
+    .insure-hero {
+        padding: 24px 86px 24px 20px;
+        border-radius: 20px;
+    }
+
+    .insure-hero h1 {
+        font-size: 22px;
+    }
+
+    .hero-sticker {
+        top: 20px;
+        right: 14px;
+        width: 58px;
+        min-height: 58px;
+        border-radius: 17px;
+        transform: rotate(6deg);
+    }
+
+    .hero-sticker span {
+        font-size: 27px;
+    }
+
+    .hero-sticker small {
+        display: none;
+    }
+
+    .hero-corner-top-right,
+    .hero-corner-bottom-left {
+        display: none;
+    }
+
+    .player-name {
+        font-size: 17px;
+    }
+
+    .final-player-name {
+        font-size: 25px;
+    }
+
+    .final-score-value {
+        font-size: 40px;
+    }
+
+    .stepper-wrap {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .step-item {
+        padding: 10px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-sticker {
+        animation: none;
+    }
+
+    .step-icon,
+    .step-item {
+        transition: none;
+    }
+}

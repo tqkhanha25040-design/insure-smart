@@ -1,0 +1,51 @@
+import unittest
+
+from logic_r4 import generate_disaster_event
+
+
+class Round4CaseStudyTests(unittest.TestCase):
+    def test_event_uses_the_selected_asset(self):
+        assets = [
+            {
+                "name": "Laptop Dell",
+                "group": "Thiết bị công nghệ và điện tử",
+                "value": 30,
+            },
+            {
+                "name": "Xe máy Honda Vision",
+                "group": "Phương tiện di chuyển",
+                "value": 56,
+            },
+            {
+                "name": "Ngôi nhà",
+                "group": "Nhà ở và tài sản trong nhà",
+                "value": 2000,
+            },
+        ]
+
+        event = generate_disaster_event(
+            assets,
+            [],
+            target_asset=assets[1],
+        )
+
+        self.assertEqual(event["asset_name"], "Xe máy Honda Vision")
+        self.assertEqual(event["asset_group"], "Phương tiện di chuyển")
+        self.assertEqual(event["asset_value"], 56)
+
+    def test_event_still_selects_an_asset_when_no_case_is_given(self):
+        assets = [
+            {
+                "name": "Laptop Dell",
+                "group": "Thiết bị công nghệ và điện tử",
+                "value": 30,
+            }
+        ]
+
+        event = generate_disaster_event(assets, [])
+
+        self.assertEqual(event["asset_name"], "Laptop Dell")
+
+
+if __name__ == "__main__":
+    unittest.main()

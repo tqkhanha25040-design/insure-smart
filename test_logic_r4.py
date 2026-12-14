@@ -1,5 +1,6 @@
 import unittest
 
+from data import load_insurance_products
 from logic_r4 import generate_disaster_event
 
 
@@ -25,6 +26,34 @@ class Round4CaseStudyTests(unittest.TestCase):
         )
 
         self.assertEqual(event["status"], "COVERED")
+
+    def test_house_policies_accept_descriptive_deductible_values(self):
+        products = {
+            product["id"]: product
+            for product in load_insurance_products()
+            if product["id"] in {"prop_pvi", "prop_vbi"}
+        }
+        asset = {
+            "name": "nhà ở",
+            "group": "Nhà ở và tài sản trong nhà",
+            "value": 560,
+        }
+
+        pvi_event = generate_disaster_event(
+            [asset],
+            [products["prop_pvi"]],
+            target_asset=asset,
+        )
+        vbi_event = generate_disaster_event(
+            [asset],
+            [products["prop_vbi"]],
+            target_asset=asset,
+        )
+
+        self.assertEqual(pvi_event["status"], "COVERED")
+        self.assertEqual(pvi_event["deductible"], 0)
+        self.assertEqual(vbi_event["status"], "COVERED")
+        self.assertEqual(vbi_event["deductible"], 2)
 
     def test_event_uses_the_selected_asset(self):
         assets = [

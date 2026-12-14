@@ -16,22 +16,34 @@ def _parse_deductible(raw_val, damage_amount: float) -> float:
         return float(raw_val)
 
     text = str(raw_val).strip().lower()
+    if "không khấu trừ" in text or "không áp dụng" in text:
+        return 0.0
+
     try:
         return float(text)
     except ValueError:
         pass
 
-    # Nếu ghi theo tỷ lệ % (VD: "10% - 20% giá trị bồi thường mỗi sự cố") -> lấy mức % đầu tiên
+    amount_match = re.search(
+        r"(\d[\d.,]*)\s*(?:vnđ|vnd|đồng|đ)(?=\W|$)",
+        text,
+    )
+    if amount_match:
+        amount_text = amount_match.group(1)
+        if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", amount_text):
+            amount = float(re.sub(r"[.,]", "", amount_text))
+        else:
+            amount = float(amount_text.replace(",", "."))
+        return round(amount / 1_000_000, 2)
+
+    million_match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|million)\b", text)
+    if million_match:
+        return round(float(million_match.group(1).replace(",", ".")), 2)
+
     pct_match = re.search(r"(\d+(?:[.,]\d+)?)\s*%", text)
     if pct_match:
         pct = float(pct_match.group(1).replace(",", ".")) / 100.0
         return round(damage_amount * pct, 2)
-
-    # Nếu ghi số tiền (VD: "300.000 VNĐ" hoặc "0.5 triệu")
-    num_match = re.search(r"(\d+(?:[.,]\d+)?)", text)
-    if num_match:
-        val = float(num_match.group(1).replace(",", "."))
-        return round(val / 1_000_000, 2) if val > 1000 else val
 
     return 0.0
 
@@ -207,7 +219,10 @@ def generate_disaster_event(
 
     if matched_comp:
         policy_name = matched_comp["name"]
-        deductible = float(matched_comp.get("deductible", 0.30))
+        deductible = _parse_deductible(
+            matched_comp.get("deductible", 0.30),
+            damage_amount,
+        )
         status = "COVERED"
     elif matched_essential:
         policy_name = matched_essential["name"]

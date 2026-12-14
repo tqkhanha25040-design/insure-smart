@@ -102,108 +102,247 @@ def calculate_package_cost(package: dict, assets: list):
     return cost
 
 
-def evaluate_round_3(assets: list, selected_ids: list, budget: float):
-    products = _load_products()
-    def _is_essential(pkg: dict) -> bool:
-        if "is_essential" in pkg:
-            return bool(pkg["is_essential"])
-        tier = str(pkg.get("tier", "")).lower()
-        return any(k in tier for k in ["cơ bản", "thiết yếu", "bắt buộc", "essential"])
+def _is_essential_package(package: dict) -> bool:
+    if "is_essential" in package:
+        return bool(package["is_essential"])
+    tier = str(package.get("tier", "")).lower()
+    return any(key in tier for key in ["cơ bản", "thiết yếu", "bắt buộc", "essential"])
 
-    def _is_comprehensive(pkg: dict) -> bool:
-        tier = str(pkg.get("tier", "")).lower()
-        return any(k in tier for k in ["toàn diện", "vật chất", "tự nguyện", "comprehensive"])
 
-    def _coverage_group(pkg: dict) -> tuple[str, str]:
-        category = _norm_cat(pkg.get("category") or pkg.get("target_group", ""))
-        sub_type = pkg.get("sub_type", "all")
-        if category == "Phương tiện di chuyển" and sub_type in ("car", "motorbike"):
-            return category, sub_type
-        return category, "all"
+def _is_comprehensive_package(package: dict) -> bool:
+    tier = str(package.get("tier", "")).lower()
+    return any(key in tier for key in ["toàn diện", "vật chất", "tự nguyện", "comprehensive"])
 
+
+def _coverage_group(package: dict) -> tuple[str, str]:
+    category = _norm_cat(package.get("category") or package.get("target_group", ""))
+    sub_type = package.get("sub_type", "all")
+    if category == "Phương tiện di chuyển" and sub_type in ("car", "motorbike"):
+        return category, sub_type
+    return category, "all"
+
+
+def _evaluate_standard_round_3(
+    assets: list,
+    selected_ids: list,
+    budget: float,
+    products: list,
+) -> tuple[float, float, list]:
     relevant_essential_groups = {
-        _coverage_group(pkg) for pkg in products
-        if _is_essential(pkg) and _is_package_applicable(pkg, assets)
+        _coverage_group(package) for package in products
+        if _is_essential_package(package) and _is_package_applicable(package, assets)
     }
     relevant_comp_groups = {
-        _coverage_group(pkg) for pkg in products
-        if _is_comprehensive(pkg) and _is_package_applicable(pkg, assets)
+        _coverage_group(package) for package in products
+        if _is_comprehensive_package(package) and _is_package_applicable(package, assets)
     }
 
     selected_set = set(selected_ids)
-    selected_packages = [pkg for pkg in products if pkg["id"] in selected_set]
-    total_cost = round(sum(calculate_package_cost(pkg, assets) for pkg in selected_packages), 4)
-
+    selected_packages = [package for package in products if package["id"] in selected_set]
+    total_cost = round(
+        sum(calculate_package_cost(package, assets) for package in selected_packages),
+        4,
+    )
     score = 0.0
     feedback = []
 
-    # 1. Điểm bao phủ gói thiết yếu / bắt buộc (35 điểm)
     selected_essential_groups = {
-        _coverage_group(pkg) for pkg in selected_packages
-        if _is_essential(pkg) and _is_package_applicable(pkg, assets)
+        _coverage_group(package) for package in selected_packages
+        if _is_essential_package(package) and _is_package_applicable(package, assets)
     }
     if relevant_essential_groups:
-        matched_ess = len(selected_essential_groups & relevant_essential_groups)
-        essential_score = (matched_ess / len(relevant_essential_groups)) * 35.0
+        matched_essential = len(selected_essential_groups & relevant_essential_groups)
+        essential_score = matched_essential / len(relevant_essential_groups) * 35.0
         score += essential_score
-        if matched_ess == len(relevant_essential_groups):
-            feedback.append(("success", f"Đã chọn đủ gói bảo hiểm thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm)."))
-        elif matched_ess:
-            feedback.append(("warning", f"Đã chọn {matched_ess}/{len(relevant_essential_groups)} nhóm tài sản có gói thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm); vẫn còn thiếu gói phù hợp."))
+        if matched_essential == len(relevant_essential_groups):
+            feedback.append(("success", f"Đã chọn đủ gói thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm)."))
+        elif matched_essential:
+            feedback.append(("warning", f"Đã chọn gói thiết yếu cho {matched_essential}/{len(relevant_essential_groups)} nhóm tài sản ({essential_score:.1f}/35 điểm)."))
         else:
-            feedback.append(("warning", f"Chưa chọn gói bảo hiểm thiết yếu / bắt buộc (0/35 điểm); còn thiếu {len(relevant_essential_groups)} nhóm tài sản có gói phù hợp."))
+            feedback.append(("warning", f"Chưa chọn gói thiết yếu / bắt buộc (0/35 điểm); còn {len(relevant_essential_groups)} nhóm tài sản cần được bảo vệ."))
     else:
-        feedback.append(("info", "Danh mục tài sản không có gói thiết yếu / bắt buộc phù hợp; mục này không được cộng điểm."))
+        feedback.append(("info", "Danh mục này không có gói thiết yếu / bắt buộc phù hợp; mục này không được cộng điểm."))
 
-    # 2. Điểm bảo vệ toàn diện / vật chất (15 điểm)
     selected_comp_groups = {
-        _coverage_group(pkg) for pkg in selected_packages
-        if _is_comprehensive(pkg) and _is_package_applicable(pkg, assets)
+        _coverage_group(package) for package in selected_packages
+        if _is_comprehensive_package(package) and _is_package_applicable(package, assets)
     }
     if relevant_comp_groups:
         matched_comp = len(selected_comp_groups & relevant_comp_groups)
-        comprehensive_score = (matched_comp / len(relevant_comp_groups)) * 15.0
+        comprehensive_score = matched_comp / len(relevant_comp_groups) * 15.0
         score += comprehensive_score
         if matched_comp == len(relevant_comp_groups):
-            feedback.append(("success", f"Đã chọn đủ gói bảo vệ thiệt hại vật chất phù hợp ({comprehensive_score:.1f}/15 điểm)."))
-        elif matched_comp > 0:
-            feedback.append(("warning", f"Đã chọn gói bảo vệ vật chất cho {matched_comp}/{len(relevant_comp_groups)} nhóm tài sản ({comprehensive_score:.1f}/15 điểm); vẫn còn thiếu gói phù hợp cho một số nhóm."))
+            feedback.append(("success", f"Đã chọn đủ nhóm bảo vệ toàn diện / vật chất ({comprehensive_score:.1f}/15 điểm)."))
+        elif matched_comp:
+            feedback.append(("warning", f"Đã chọn gói toàn diện cho {matched_comp}/{len(relevant_comp_groups)} nhóm tài sản ({comprehensive_score:.1f}/15 điểm)."))
         else:
-            feedback.append(("info", f"Chưa chọn gói bảo vệ thiệt hại vật chất phù hợp (0/15 điểm); còn thiếu {len(relevant_comp_groups)} nhóm tài sản."))
+            feedback.append(("info", f"Chưa chọn gói toàn diện / vật chất phù hợp (0/15 điểm); còn {len(relevant_comp_groups)} nhóm tài sản."))
     else:
-        feedback.append(("info", "Danh mục tài sản không có gói bảo vệ vật chất phù hợp; mục này không được cộng điểm."))
+        feedback.append(("info", "Danh mục này không có gói bảo vệ toàn diện / vật chất phù hợp."))
 
-    # 3. Kiểm tra lựa chọn sai và ngân sách; không cộng điểm chỉ vì chưa mua bảo hiểm.
-    wrong_packages = [pkg for pkg in selected_packages if not _is_package_applicable(pkg, assets)]
-    wrong_package_penalty = min(10.0, 5.0 * len(wrong_packages))
-    score -= wrong_package_penalty
+    wrong_packages = [
+        package for package in selected_packages
+        if not _is_package_applicable(package, assets)
+    ]
+    wrong_penalty = min(10.0, 5.0 * len(wrong_packages))
+    score -= wrong_penalty
     if not selected_packages:
-        feedback.append(("warning", "Bạn chưa chọn gói nào; chưa thể đánh giá phân bổ ngân sách và không được cộng điểm ngân sách."))
+        feedback.append(("warning", "Bạn chưa chọn gói nào; không được cộng điểm ngân sách."))
     else:
-        budget_feedback = []
+        budget_notes = []
         if wrong_packages:
-            budget_feedback.append(
-                f"Chọn {len(wrong_packages)} gói không phù hợp, bị trừ {wrong_package_penalty:.0f} điểm (tối đa 10 điểm)"
+            budget_notes.append(
+                f"Chọn {len(wrong_packages)} gói không phù hợp, bị trừ {wrong_penalty:.0f} điểm"
             )
         if total_cost > budget:
             score -= 5.0
-            budget_feedback.append(
-                f"Tổng phí ({format_round_3_amount(total_cost)} triệu) vượt ngân sách "
-                f"({format_round_3_amount(budget)} triệu), bị trừ thêm 5 điểm"
+            budget_notes.append(
+                f"Tổng phí ({format_round_3_amount(total_cost)} triệu) vượt "
+                f"ngân sách ({format_round_3_amount(budget)} triệu), bị trừ thêm 5 điểm"
             )
-        if budget_feedback:
-            level = "error" if total_cost > budget else "warning"
-            feedback.append((level, "; ".join(budget_feedback) + "."))
+        if budget_notes:
+            feedback.append(("error" if total_cost > budget else "warning", "; ".join(budget_notes) + "."))
         else:
             feedback.append(
                 (
                     "success",
-                    "Các gói đã chọn phù hợp và nằm trong ngân sách "
+                    "Các gói phù hợp và nằm trong ngân sách "
                     f"({format_round_3_amount(total_cost)}/"
-                    f"{format_round_3_amount(budget)} triệu); "
-                    "không có điểm thưởng riêng cho mục này.",
+                    f"{format_round_3_amount(budget)} triệu).",
                 )
             )
 
-    score = round(min(50.0, max(0.0, score)), 1)
+    return round(min(50.0, max(0.0, score)), 1), total_cost, feedback
+
+
+def _evaluate_house_round_3(
+    assets: list,
+    selected_ids: list,
+    budget: float,
+    products: list,
+) -> tuple[float, float, list]:
+    selected_set = set(selected_ids)
+    selected_packages = [package for package in products if package["id"] in selected_set]
+    selected_house_packages = [
+        package for package in selected_packages
+        if _norm_cat(package.get("category") or package.get("target_group", ""))
+        == "Nhà ở và tài sản trong nhà"
+        and _is_package_applicable(package, assets)
+    ]
+    selected_house_ids = {package["id"] for package in selected_house_packages}
+    total_cost = round(
+        sum(calculate_package_cost(package, assets) for package in selected_packages),
+        4,
+    )
+    house_cost = round(
+        sum(calculate_package_cost(package, assets) for package in selected_house_packages),
+        4,
+    )
+
+    score = 30.0 if selected_house_ids else 0.0
+    quality_points = 5.0 if "prop_vbi" in selected_house_ids else (
+        3.0 if "prop_pvi" in selected_house_ids else 0.0
+    )
+    score += quality_points
+    feedback = []
+
+    if selected_house_ids:
+        feedback.append(("info", f"Điểm bảo vệ nhà ở: 30/30; chất lượng gói: {quality_points:g} điểm."))
+        if len(selected_house_ids) == 1 and house_cost <= budget:
+            score += 15.0
+            feedback.append(("success", "Chỉ chọn một gói phù hợp và nằm trong ngân sách: +15 điểm tối ưu."))
+        elif len(selected_house_ids) > 1:
+            feedback.append(("warning", "Đã chọn trùng gói nhà ở; không cộng 15 điểm tối ưu ngân sách."))
+        else:
+            feedback.append(("warning", "Phí gói vượt ngân sách nên không được cộng 15 điểm tối ưu."))
+    else:
+        feedback.append(("warning", "Chưa chọn gói bảo hiểm nhà ở phù hợp; chưa được cộng điểm phần nhà."))
+
+    wrong_packages = [
+        package for package in selected_packages
+        if not _is_package_applicable(package, assets)
+    ]
+    wrong_penalty = min(10.0, 5.0 * len(wrong_packages))
+    score -= wrong_penalty
+    if wrong_packages:
+        feedback.append(("error", f"Chọn {len(wrong_packages)} gói không phù hợp, bị trừ {wrong_penalty:.0f} điểm."))
+
+    if total_cost > budget:
+        score -= 5.0
+        feedback.append(
+            (
+                "error",
+                f"Tổng phí ({format_round_3_amount(total_cost)} triệu) vượt "
+                f"ngân sách ({format_round_3_amount(budget)} triệu), bị trừ thêm 5 điểm.",
+            )
+        )
+
+    return round(min(50.0, max(0.0, score)), 1), total_cost, feedback
+
+
+def evaluate_round_3(assets: list, selected_ids: list, budget: float):
+    products = _load_products()
+    home_assets = [
+        asset for asset in assets
+        if _norm_cat(asset.get("group", asset.get("category", "")))
+        == "Nhà ở và tài sản trong nhà"
+    ]
+    other_assets = [
+        asset for asset in assets
+        if _norm_cat(asset.get("group", asset.get("category", "")))
+        != "Nhà ở và tài sản trong nhà"
+    ]
+
+    if not home_assets:
+        return _evaluate_standard_round_3(assets, selected_ids, budget, products)
+
+    if not other_assets:
+        return _evaluate_house_round_3(home_assets, selected_ids, budget, products)
+
+    house_package_ids = {
+        package["id"] for package in products
+        if _norm_cat(package.get("category") or package.get("target_group", ""))
+        == "Nhà ở và tài sản trong nhà"
+    }
+    house_selected_ids = [
+        package_id for package_id in selected_ids
+        if package_id in house_package_ids
+    ]
+    other_selected_ids = [
+        package_id for package_id in selected_ids
+        if package_id not in house_package_ids
+    ]
+    _, house_budget = calculate_round_3_budget(home_assets)
+    _, other_budget = calculate_round_3_budget(other_assets)
+
+    house_score, _, house_feedback = _evaluate_house_round_3(
+        home_assets,
+        house_selected_ids,
+        house_budget,
+        products,
+    )
+    other_score, _, other_feedback = _evaluate_standard_round_3(
+        other_assets,
+        other_selected_ids,
+        other_budget,
+        products,
+    )
+
+    selected_set = set(selected_ids)
+    selected_packages = [
+        package for package in products
+        if package["id"] in selected_set
+    ]
+    total_cost = round(
+        sum(calculate_package_cost(package, assets) for package in selected_packages),
+        4,
+    )
+    score = round((house_score + other_score) / 2.0, 1)
+    feedback = [
+        ("info", f"Điểm phần nhà ở: {house_score}/50."),
+        *house_feedback,
+        ("info", f"Điểm phần tài sản khác: {other_score}/50."),
+        *other_feedback,
+        ("success", f"Điểm Round 3 là trung bình hai phần: {score}/50."),
+    ]
     return score, total_cost, feedback

@@ -108,7 +108,7 @@ class Round3ScoringTests(unittest.TestCase):
             0.066,
         )
 
-    def test_one_of_two_house_comprehensive_alternatives_awards_full_points(self):
+    def test_house_package_scores_follow_the_requested_quality_and_duplicate_rules(self):
         products = {product["id"]: product for product in load_products()}
         house = [
             {
@@ -117,16 +117,43 @@ class Round3ScoringTests(unittest.TestCase):
                 "value": 500,
             }
         ]
+        _, budget = calculate_round_3_budget(house)
 
-        score, _, _ = evaluate_round_3(house, ["prop_pvi"], 100)
+        vbi_score, _, _ = evaluate_round_3(house, ["prop_vbi"], budget)
+        pvi_score, _, _ = evaluate_round_3(house, ["prop_pvi"], budget)
         score_with_both, _, _ = evaluate_round_3(
             house,
             ["prop_pvi", "prop_vbi"],
-            100,
+            budget,
         )
 
-        self.assertEqual(score, 15)
-        self.assertEqual(score_with_both, 15)
+        self.assertEqual(vbi_score, 50)
+        self.assertEqual(pvi_score, 48)
+        self.assertEqual(score_with_both, 35)
+
+    def test_mixed_home_and_vehicle_scores_are_averaged(self):
+        assets = [
+            {
+                "name": "Ngôi nhà",
+                "group": "Nhà ở và tài sản trong nhà",
+                "value": 500,
+            },
+            {
+                "name": "Xe máy Honda Vision",
+                "group": "Phương tiện di chuyển",
+                "value": 56,
+            },
+        ]
+        _, budget = calculate_round_3_budget(assets)
+
+        score, _, feedback = evaluate_round_3(
+            assets,
+            ["prop_vbi", "veh_tnds_moto"],
+            budget,
+        )
+
+        self.assertEqual(score, 42.5)
+        self.assertTrue(any("trung bình" in message for _, message in feedback))
 
     def test_basic_electronics_plan_keeps_essential_points(self):
         screen_product = next(

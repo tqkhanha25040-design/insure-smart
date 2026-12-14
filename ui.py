@@ -700,6 +700,14 @@ def render_final_summary():
     </div>
     """, unsafe_allow_html=True)
 
+    st.subheader("Điểm từng vòng")
+    round_2_max = st.session_state.get("r2_result", {}).get("max_score", 0)
+    score_columns = st.columns(4)
+    score_columns[0].metric("Vòng 1 · Tài sản", f"{r1_score} / 10")
+    score_columns[1].metric("Vòng 2 · Rủi ro", f"{r2_score} / {round_2_max}")
+    score_columns[2].metric("Vòng 3 · Bảo hiểm", f"{r3_score} / 50")
+    score_columns[3].metric("Vòng 4 · Bồi thường", f"{res['score']} / {res['max_score']}")
+
     st.subheader("Kết quả bồi thường")
     if res["is_correct"]:
         st.success(f"Chính xác! (+{res['score']}/{res['max_score']} điểm) — Kết luận: **{res['actual_outcome']}**")

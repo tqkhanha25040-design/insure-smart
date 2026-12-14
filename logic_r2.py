@@ -14,9 +14,29 @@ def _norm_group(group_name: str) -> str:
         return "Phương tiện"
     if any(k in g for k in ["điện tử", "công nghệ", "electronics"]):
         return "Thiết bị điện tử"
-    if any(k in g for k in ["nhà", "bất động sản", "tài sản", "property"]):
+    if any(k in g for k in ["nhà", "bất động sản", "property"]):
         return "Bất động sản"
     return str(group_name).strip()
+
+
+def _scenario_group_for_asset(asset: dict) -> str:
+    asset_group = _norm_group(asset.get("group", asset.get("category", "")))
+    asset_name = str(asset.get("name", "")).lower()
+    household_appliances = (
+        "tủ lạnh",
+        "tủ đông",
+        "tivi",
+        "tv",
+        "máy giặt",
+        "điều hòa",
+        "máy lạnh",
+    )
+    if asset_group == "Bất động sản" and any(
+        name in asset_name for name in household_appliances
+    ):
+        return "Thiết bị điện tử"
+    return asset_group
+
 
 def _flatten_scenarios(raw_scenarios) -> list:
     """Chuẩn hóa RISK_SCENARIOS về dạng list các dict bất kể data.py lưu dạng list hay dict theo nhóm."""
@@ -40,64 +60,56 @@ def _flatten_scenarios(raw_scenarios) -> list:
 
 
 def get_scenarios_for_assets(assets: list, max_scenarios: int = 4) -> list:
-    """Luôn tạo đủ max_scenarios (mặc định 4) tình huống gắn đúng với danh sách tài sản của người chơi."""
+    """Lấy tối đa max_scenarios tình huống đúng nhóm và phân bổ giữa các tài sản."""
     all_scenarios = _flatten_scenarios(RISK_SCENARIOS)
     if not all_scenarios:
         return []
 
     # Nếu chưa có tài sản thì dùng tài sản mặc định
-    working_assets = assets if assets else [{"name": "Tài sản cá nhân", "group": "Thiết bị điện tử"}]
+    working_assets = assets if assets else [
+        {"name": "Tài sản cá nhân", "group": "Thiết bị điện tử"}
+    ]
 
-    # Tạo kho ứng viên (cặp tài sản + tình huống phù hợp)
-    pool = []
+    scenarios_by_asset = []
     for a_idx, asset in enumerate(working_assets):
         asset_name = asset.get("name", "Tài sản")
         asset_lower = asset_name.lower()
-        target_group = _norm_group(asset.get("group", asset.get("category", "")))
-
+        target_group = _scenario_group_for_asset(asset)
         matched = [
             sc for sc in all_scenarios
             if _norm_group(sc.get("group", "")) == target_group and (
                 not sc.get("keywords") or any(kw.lower() in asset_lower for kw in sc["keywords"])
             )
         ]
-        if not matched:
-            matched = [
-                sc for sc in all_scenarios
-                if _norm_group(sc.get("group", "")) == target_group and not sc.get("keywords")
-            ]
-        for sc in matched:
-            pool.append((a_idx, asset_name, sc))
+        random.shuffle(matched)
+        scenarios_by_asset.append((a_idx, asset_name, matched))
 
-    # Dự phòng nếu vẫn ít hơn max_scenarios: bổ sung tình huống nhóm khác gắn với tài sản đầu tiên
-    if len(pool) < max_scenarios:
-        fallback_name = working_assets[0].get("name", "Tài sản")
-        existing_ids = {item[2].get("id") for item in pool}
-        for sc in all_scenarios:
-            if sc.get("id") not in existing_ids:
-                pool.append((0, fallback_name, sc))
-
-    # Chọn ngẫu nhiên không trùng lặp tối đa max_scenarios tình huống
-    random.shuffle(pool)
     selected_scenarios = []
-    used_pairs = set()
+    used_scenario_ids = set()
+    while len(selected_scenarios) < max_scenarios:
+        added_scenario = False
+        for a_idx, asset_name, candidates in scenarios_by_asset:
+            while candidates and candidates[0].get("id") in used_scenario_ids:
+                candidates.pop(0)
+            if not candidates:
+                continue
 
-    for idx, (a_idx, asset_name, sc) in enumerate(pool):
-        pair_key = (a_idx, sc.get("id"))
-        if pair_key in used_pairs:
-            continue
-        used_pairs.add(pair_key)
-
-        chosen = sc.copy()
-        chosen["instance_id"] = f"{chosen.get('id', 'SC')}_{a_idx}_{idx}"
-        chosen["related_asset"] = asset_name
-        if "title" in chosen and isinstance(chosen["title"], str):
-            chosen["title"] = chosen["title"].format(asset=asset_name)
-        if "description" in chosen and isinstance(chosen["description"], str):
-            chosen["description"] = chosen["description"].format(asset=asset_name)
-        selected_scenarios.append(chosen)
-
-        if len(selected_scenarios) == max_scenarios:
+            scenario = candidates.pop(0)
+            used_scenario_ids.add(scenario.get("id"))
+            chosen = scenario.copy()
+            chosen["instance_id"] = (
+                f"{chosen.get('id', 'SC')}_{a_idx}_{len(selected_scenarios)}"
+            )
+            chosen["related_asset"] = asset_name
+            if isinstance(chosen.get("title"), str):
+                chosen["title"] = chosen["title"].format(asset=asset_name)
+            if isinstance(chosen.get("description"), str):
+                chosen["description"] = chosen["description"].format(asset=asset_name)
+            selected_scenarios.append(chosen)
+            added_scenario = True
+            if len(selected_scenarios) == max_scenarios:
+                break
+        if not added_scenario:
             break
 
     return selected_scenarios

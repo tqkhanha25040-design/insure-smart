@@ -117,37 +117,37 @@ RISK_SCENARIOS = [
         "id": "R7",
         "group": "Thiết bị điện tử",
         "keywords": [],
-        "title": "Rơi vỡ màn hình {asset}",
-        "description": "Bạn vô tình làm rơi {asset} từ trên bàn xuống nền gạch khiến vỡ màn hình.",
+        "title": "Chập điện làm hỏng bo mạch {asset}",
+        "description": "Một sự cố điện bất ngờ làm cháy bo mạch hoặc bộ phận điều khiển của {asset}, khiến thiết bị ngừng hoạt động.",
         "correct_type": "Rủi ro tài sản của chính mình",
-        "explanation": "Đây là tổn thất vật chất đối với thiết bị cá nhân thuộc sở hữu của bạn."
+        "explanation": "Thiệt hại chỉ xảy ra với thiết bị thuộc sở hữu của bạn, không phát sinh thiệt hại cho bên thứ ba."
     },
     {
         "id": "R8",
         "group": "Thiết bị điện tử",
         "keywords": [],
-        "title": "Đổ nước làm chập mạch {asset}",
-        "description": "Đang làm việc, bạn vô tình gạt tay làm đổ ly nước lên {asset} khiến chập cháy bo mạch chủ.",
+        "title": "Nước xâm nhập làm chập {asset}",
+        "description": "Nước từ sự cố rò rỉ hoặc ngập bất ngờ xâm nhập vào {asset}, gây chập mạch và làm thiết bị hư hỏng.",
         "correct_type": "Rủi ro tài sản của chính mình",
-        "explanation": "Thiệt hại xảy ra cho thiết bị của chính bạn, không liên quan đến trách nhiệm bồi thường cho bên thứ ba."
+        "explanation": "Tổn thất chỉ ảnh hưởng đến thiết bị của bạn; không có tài sản của người khác bị thiệt hại."
     },
     {
         "id": "R9",
         "group": "Thiết bị điện tử",
         "keywords": [],
-        "title": "Kẻ gian cạy cửa phòng lấy trộm {asset}",
-        "description": "Kẻ trộm phá khóa cửa sổ phòng làm việc ban đêm (có dấu vết cạy phá và trình báo công an) lấy đi chiếc {asset} của bạn.",
+        "title": "Kẻ gian đột nhập lấy trộm {asset}",
+        "description": "Kẻ trộm phá khóa nhà hoặc phòng làm việc ban đêm, có dấu vết cạy phá và lấy đi {asset}.",
         "correct_type": "Rủi ro tài sản của chính mình",
-        "explanation": "Tổn thất tài sản do trộm cắp có dấu hiệu đột nhập, thuộc nhóm rủi ro tài sản của chính mình."
+        "explanation": "Tổn thất do trộm cắp xảy ra với tài sản của bạn; tình huống không nêu thiệt hại cho bên thứ ba."
     },
     {
         "id": "R10",
         "group": "Thiết bị điện tử",
         "keywords": [],
-        "title": "Cháy nổ cục sạc {asset} làm hỏng bàn văn phòng thuê",
-        "description": "Cục sạc của {asset} bị chập cháy làm hỏng chiếc {asset} và cháy xém mặt bàn gỗ của văn phòng thuê.",
+        "title": "Chập điện từ {asset} gây cháy lan",
+        "description": "Sự cố điện bên trong {asset} làm hỏng thiết bị và gây cháy xém đồ đạc hoặc tài sản của người khác ở gần.",
         "correct_type": "Đồng thời phát sinh cả hai loại tổn thất",
-        "explanation": "Vừa làm hỏng thiết bị của chính bạn, vừa gây thiệt hại tài sản của chủ văn phòng cho thuê (bên thứ ba)."
+        "explanation": "Thiệt hại vừa xảy ra với thiết bị của bạn, vừa lan sang tài sản của người khác nên có cả tổn thất của mình và trách nhiệm dân sự."
     },
 ]
 

@@ -286,6 +286,10 @@ def render_round_2():
         st.session_state.r2_scenarios = get_scenarios_for_assets(st.session_state.get("assets", []), max_scenarios=4)
 
     scenarios = st.session_state.r2_scenarios
+    if not scenarios:
+        st.error("Không tìm thấy tình huống phù hợp với loại tài sản đã khai báo.")
+        return
+
     user_answers = {}
     round_scored = "r2_result" in st.session_state
 

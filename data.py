@@ -36,7 +36,7 @@ RISK_TYPES=[
 ]
 
 RISK_SCENARIOS = [
-    # --- NHÓM BẤT ĐỘNG SẢN (4 tình huống) ---
+    # --- NHÓM BẤT ĐỘNG SẢN (4 tình huống chung + 1 cho căn hộ) ---
     {
         "id": "R1",
         "group": "Bất động sản",
@@ -72,6 +72,15 @@ RISK_SCENARIOS = [
         "description": "Cơn bão lớn kèm gió giật mạnh làm tốc mái và vỡ toàn bộ hệ thống cửa kính của {asset}.",
         "correct_type": "Rủi ro tài sản của chính mình",
         "explanation": "Thiên tai gây thiệt hại vật chất trực tiếp cho bất động sản của bạn, không phát sinh trách nhiệm với bên thứ ba."
+    },
+    {
+        "id": "R13",
+        "group": "Bất động sản",
+        "keywords": [],
+        "title": "Mưa lớn làm ngập và hư hỏng nội thất {asset}",
+        "description": "Mưa lớn khiến nước tràn vào {asset}, làm hư hỏng sàn và đồ đạc bên trong; nhà hàng xóm không bị ảnh hưởng.",
+        "correct_type": "Rủi ro tài sản của chính mình",
+        "explanation": "Thiệt hại chỉ xảy ra với nhà và tài sản của bạn, không phát sinh trách nhiệm với bên thứ ba."
     },
 
     # --- NHÓM PHƯƠNG TIỆN (4 tình huống) ---

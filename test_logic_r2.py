@@ -35,6 +35,23 @@ class Round2ScenarioTests(unittest.TestCase):
             {"R4", "R5", "R6", "R12"},
         )
 
+    def test_house_asset_gets_four_general_scenarios(self):
+        assets = [
+            {
+                "name": "nhà ở",
+                "group": "Nhà ở và tài sản trong nhà",
+                "value": 560,
+            }
+        ]
+
+        scenarios = get_scenarios_for_assets(assets, max_scenarios=4)
+
+        self.assertEqual(len(scenarios), 4)
+        self.assertEqual(
+            {scenario["id"] for scenario in scenarios},
+            {"R1", "R3", "R11", "R13"},
+        )
+
     def test_scenarios_are_distributed_across_multiple_assets(self):
         assets = [
             {

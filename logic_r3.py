@@ -247,14 +247,39 @@ def _evaluate_house_round_3(
     feedback = []
 
     if selected_house_ids:
-        feedback.append(("info", f"Điểm bảo vệ nhà ở: 30/30; chất lượng gói: {quality_points:g} điểm."))
         if len(selected_house_ids) == 1 and house_cost <= budget:
             score += 15.0
-            feedback.append(("success", "Chỉ chọn một gói phù hợp và nằm trong ngân sách: +15 điểm tối ưu."))
-        elif len(selected_house_ids) > 1:
-            feedback.append(("warning", "Đã chọn trùng gói nhà ở; không cộng 15 điểm tối ưu ngân sách."))
+            if selected_house_ids == {"prop_pvi"}:
+                feedback.append(
+                    (
+                        "success",
+                        "Bạn đã chọn đúng bảo hiểm cho nhà ở và không mua trùng gói "
+                        "(đạt 48/50 điểm). Tuy nhiên, gói PVI chỉ bảo vệ các rủi ro cơ "
+                        "bản (cháy nổ, sét, bão từ cấp 8, xe đâm/cây đổ) mà chưa bao "
+                        "gồm ngập lụt, vỡ/rò rỉ đường ống nước, trộm cướp và chi phí "
+                        "thuê nhà tạm như VBI (hụt 2 điểm chất lượng gói).",
+                    )
+                )
+            elif selected_house_ids == {"prop_vbi"}:
+                feedback.append(
+                    (
+                        "success",
+                        "Lựa chọn tối ưu (50/50 điểm)! Gói VBI bảo vệ toàn diện cả "
+                        "khung nhà lẫn nội thất trước cháy nổ, giông bão, lũ lụt, "
+                        "vỡ/rò rỉ ống nước và trộm cướp đột nhập, kèm hỗ trợ thuê "
+                        "nhà tạm 6 tháng và đền bù hàng xóm mà không gây lãng phí "
+                        "ngân sách.",
+                    )
+                )
+            else:
+                feedback.append(("info", f"Điểm bảo vệ nhà ở: 30/30; chất lượng gói: {quality_points:g} điểm."))
+                feedback.append(("success", "Chỉ chọn một gói phù hợp và nằm trong ngân sách: +15 điểm tối ưu."))
         else:
-            feedback.append(("warning", "Phí gói vượt ngân sách nên không được cộng 15 điểm tối ưu."))
+            feedback.append(("info", f"Điểm bảo vệ nhà ở: 30/30; chất lượng gói: {quality_points:g} điểm."))
+            if len(selected_house_ids) > 1:
+                feedback.append(("warning", "Đã chọn trùng gói nhà ở; không cộng 15 điểm tối ưu ngân sách."))
+            else:
+                feedback.append(("warning", "Phí gói vượt ngân sách nên không được cộng 15 điểm tối ưu."))
     else:
         feedback.append(("warning", "Chưa chọn gói bảo hiểm nhà ở phù hợp; chưa được cộng điểm phần nhà."))
 
@@ -308,10 +333,26 @@ def _evaluate_electronics_round_3(
         feedback = [("warning", "Chọn cả Bảo Minh và Bảo Việt: 35/50 điểm do trùng phạm vi bảo vệ.")]
     elif baoviet_selected:
         score = 50.0
-        feedback = [("success", "Chỉ chọn Bảo Việt: 50/50 điểm.")]
+        feedback = [
+            (
+                "success",
+                "Lựa chọn tối ưu (50/50 điểm)! Gói Bảo Việt bảo vệ toàn diện thiết bị "
+                "điện tử, dữ liệu ngoại vi và chi phí gián đoạn hoạt động, đồng thời "
+                "chịu được thiên tai tới bão cấp 9 (chỉ loại trừ từ cấp 10 trở lên) "
+                "mà không gây lãng phí ngân sách.",
+            )
+        ]
     elif baominh_selected:
         score = 48.0
-        feedback = [("success", "Chỉ chọn Bảo Minh: 48/50 điểm.")]
+        feedback = [
+            (
+                "success",
+                "Bạn đã chọn đúng bảo hiểm cho thiết bị điện tử và không mua trùng gói "
+                "(đạt 48/50 điểm). Tuy nhiên, gói Bảo Minh loại trừ rủi ro lốc xoáy, "
+                "gió giật và bão từ cấp 8 trở lên nên phạm vi bảo vệ hẹp hơn Bảo Việt "
+                "(hụt 2 điểm chất lượng gói).",
+            )
+        ]
     else:
         score = 0.0
         feedback = [("warning", "Chưa chọn gói bảo hiểm thiết bị điện tử phù hợp (0/50 điểm).")]

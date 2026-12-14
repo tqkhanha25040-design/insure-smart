@@ -119,9 +119,9 @@ class Round3ScoringTests(unittest.TestCase):
         ]
         _, budget = calculate_round_3_budget(house)
 
-        vbi_score, _, _ = evaluate_round_3(house, ["prop_vbi"], budget)
-        pvi_score, _, _ = evaluate_round_3(house, ["prop_pvi"], budget)
-        score_with_both, _, _ = evaluate_round_3(
+        vbi_score, _, vbi_feedback = evaluate_round_3(house, ["prop_vbi"], budget)
+        pvi_score, _, pvi_feedback = evaluate_round_3(house, ["prop_pvi"], budget)
+        score_with_both, _, both_feedback = evaluate_round_3(
             house,
             ["prop_pvi", "prop_vbi"],
             budget,
@@ -130,6 +130,9 @@ class Round3ScoringTests(unittest.TestCase):
         self.assertEqual(vbi_score, 50)
         self.assertEqual(pvi_score, 48)
         self.assertEqual(score_with_both, 35)
+        self.assertIn("Lựa chọn tối ưu (50/50 điểm)!", vbi_feedback[0][1])
+        self.assertIn("chưa bao gồm ngập lụt", pvi_feedback[0][1])
+        self.assertIn("trùng gói nhà ở", both_feedback[1][1])
 
     def test_mixed_home_and_vehicle_scores_are_averaged(self):
         assets = [
@@ -165,10 +168,10 @@ class Round3ScoringTests(unittest.TestCase):
             }
         ]
 
-        baoviet_score, _, _ = evaluate_round_3(
+        baoviet_score, _, baoviet_feedback = evaluate_round_3(
             phone, ["electronics_baoviet_415"], 100
         )
-        baominh_score, _, _ = evaluate_round_3(
+        baominh_score, _, baominh_feedback = evaluate_round_3(
             phone, ["electronics_baominh_0306"], 100
         )
         both_score, _, _ = evaluate_round_3(
@@ -180,6 +183,8 @@ class Round3ScoringTests(unittest.TestCase):
         self.assertEqual(baoviet_score, 50)
         self.assertEqual(baominh_score, 48)
         self.assertEqual(both_score, 35)
+        self.assertIn("Lựa chọn tối ưu (50/50 điểm)!", baoviet_feedback[0][1])
+        self.assertIn("loại trừ rủi ro lốc xoáy", baominh_feedback[0][1])
 
     def test_electronics_scoring_remains_separate_in_a_mixed_asset_portfolio(self):
         assets = [

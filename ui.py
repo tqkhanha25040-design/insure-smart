@@ -371,15 +371,16 @@ def render_round_3():
         )
         if st.checkbox(label, key=f"r3_pkg_{pkg['id']}", disabled=round_scored):
             selected_ids.append(pkg["id"])
+        exclusion_note = ""
+        if pkg.get("id") == "electronics_baominh_0306":
+            exclusion_note = (
+                " | Lưu ý: Gói bảo hiểm này loại trừ rủi ro lốc xoáy, "
+                "gió giật và bão từ cấp 8 trở lên."
+            )
         st.caption(
             f"Nhóm bảo vệ: **{pkg.get('target_group', pkg.get('category', ''))}** | "
-            f"{benefits}"
+            f"{benefits}{exclusion_note}"
         )
-        if pkg.get("id") == "electronics_baominh_0306":
-            st.warning(
-                "Lưu ý: Gói bảo hiểm này loại trừ rủi ro lốc xoáy, gió giật "
-                "và bão từ cấp 8 trở lên."
-            )
         st.divider()
 
     if st.button("Hoàn tất & Chấm điểm Round 3", type="primary", disabled=round_scored):

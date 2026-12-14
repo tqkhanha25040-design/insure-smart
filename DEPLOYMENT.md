@@ -8,6 +8,8 @@
 2. Mở **SQL Editor**, chạy nội dung trong `supabase_schema.sql`.
 3. Trong **Project Settings → API Keys**, sao chép Project URL và Secret key (`sb_secret_...`). Giữ kín Secret key.
 
+Nếu bảng `leaderboard_scores` đã được tạo từ trước, chạy phần `ALTER TABLE` trong `supabase_schema.sql` để thêm cột thời gian trước khi triển khai phiên bản mới. Các lượt chơi cũ không có dữ liệu thời gian sẽ hiển thị “Chưa có”; khi bằng điểm, lượt có thời gian đã ghi nhận sẽ được xếp trước.
+
 ## 2. Đưa mã nguồn lên GitHub
 
 Tạo repository công khai trên GitHub, sau đó chạy trong Terminal ở thư mục dự án (thay URL bằng repository của bạn):
@@ -36,4 +38,4 @@ Không đẩy thư mục môi trường ảo hoặc file secrets; `.gitignore` �
 
 4. Deploy ứng dụng. Streamlit sẽ cấp URL để chia sẻ.
 
-Khi người chơi hoàn thành game hoặc hết giờ, điểm được lưu và bảng xếp hạng hiển thị ba điểm cao nhất. Nickname và điểm sẽ công khai trên bảng.
+Khi người chơi hoàn thành game hoặc hết giờ, điểm và thời gian hoàn thành được lưu. Bảng xếp hạng ưu tiên điểm cao; nếu bằng điểm, người hoàn thành nhanh hơn được xếp trên. Top 3 xuất hiện ở trang chào và tự cập nhật mỗi 10 giây. Nickname, điểm và thời gian sẽ công khai trên bảng.

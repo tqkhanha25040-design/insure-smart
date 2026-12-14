@@ -34,6 +34,10 @@ from logic_r4 import (
     evaluate_round_4,
     CLAIM_DECISION_OPTIONS
 )
+
+GAME_DURATION_SECONDS = 4 * 60
+
+
 def load_custom_css():
     css_path = os.path.join(os.path.dirname(__file__), "style.css")
     if os.path.exists(css_path):
@@ -143,7 +147,10 @@ def render_welcome_screen():
         if is_valid:
             st.session_state.nickname = result
             st.session_state.nickname_error = ""
-            st.session_state.game_deadline = time.time() + 4 * 60
+            st.session_state.game_started_at = time.time()
+            st.session_state.game_deadline = (
+                st.session_state.game_started_at + GAME_DURATION_SECONDS
+            )
             st.session_state.game_submission_id = str(uuid.uuid4())
             st.session_state.step = 1
         else:
@@ -175,6 +182,8 @@ def render_welcome_screen():
     if st.session_state.get("nickname_error"):
         st.warning(st.session_state.nickname_error)
         st.session_state.nickname_error = ""
+
+    render_leaderboard()
 
 #round1
 def render_round_1():
@@ -446,11 +455,19 @@ def render_round_4():
         disabled="r4_result" in st.session_state
     ):
         st.session_state.r4_result = evaluate_round_4(ev, user_decision)
+        st.session_state.game_completed_at = min(
+            time.time(),
+            st.session_state.game_deadline,
+        )
         st.session_state.step = 5
         st.rerun()
 
 
 def _finalize_game_on_timeout():
+    st.session_state.game_completed_at = st.session_state.get(
+        "game_deadline",
+        time.time(),
+    )
     current_step = st.session_state.get("step", 0)
     assets = st.session_state.get("assets", [])
     scores = st.session_state.setdefault("scores", {})
@@ -575,28 +592,41 @@ def render_timeout_summary():
         st.rerun()
 
 
-def render_leaderboard(total_score: float):
+@st.fragment(run_every="10s")
+def render_leaderboard(total_score: float | None = None):
     st.divider()
     st.subheader("🏆 Bảng xếp hạng Top 3")
+    st.caption("Tự cập nhật mỗi 10 giây")
     config = get_supabase_config()
     if config is None:
-        st.warning(
-            "Bảng xếp hạng chưa được cấu hình. Chủ ứng dụng cần thêm "
-            "SUPABASE_URL và SUPABASE_SECRET_KEY vào Streamlit Secrets."
-        )
+        if total_score is not None:
+            st.warning(
+                "Bảng xếp hạng chưa được cấu hình. Chủ ứng dụng cần thêm "
+                "SUPABASE_URL và SUPABASE_SECRET_KEY vào Streamlit Secrets."
+            )
         return
 
-    if not st.session_state.get("leaderboard_submitted"):
+    if total_score is not None and not st.session_state.get("leaderboard_submitted"):
         submission_id = st.session_state.get("game_submission_id")
         if not submission_id:
             submission_id = str(uuid.uuid4())
             st.session_state.game_submission_id = submission_id
+        started_at = st.session_state.get("game_started_at")
+        completed_at = st.session_state.get("game_completed_at")
+        if started_at is None or completed_at is None:
+            st.error("Không xác định được thời gian hoàn thành lượt chơi.")
+            return
+        duration_ms = min(
+            GAME_DURATION_SECONDS * 1000,
+            max(0, round((completed_at - started_at) * 1000)),
+        )
         try:
             submit_score(
                 config,
                 submission_id,
                 st.session_state.nickname,
                 total_score,
+                duration_ms,
             )
         except LeaderboardError as exc:
             st.error(str(exc))
@@ -618,6 +648,13 @@ def render_leaderboard(total_score: float):
             "Hạng": rank,
             "Người chơi": entry["nickname"],
             "Điểm": entry["score"],
+            "Thời gian": (
+                f"{entry['duration_ms'] // 60000}:"
+                f"{(entry['duration_ms'] // 1000) % 60:02d}."
+                f"{entry['duration_ms'] % 1000:03d}"
+                if entry.get("duration_ms") is not None
+                else "Chưa có"
+            ),
         }
         for rank, entry in enumerate(top_scores, start=1)
     ])

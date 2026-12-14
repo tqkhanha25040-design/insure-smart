@@ -25,6 +25,7 @@ def submit_score(
     submission_id: str,
     nickname: str,
     score: float,
+    duration_ms: int,
 ) -> None:
     url, key = config
     try:
@@ -40,6 +41,7 @@ def submit_score(
                 "submission_id": submission_id,
                 "nickname": nickname,
                 "score": score,
+                "duration_ms": duration_ms,
             },
             timeout=10,
         )
@@ -56,8 +58,8 @@ def get_top_scores(config: tuple[str, str]) -> list[dict]:
         response = requests.get(
             f"{url}/rest/v1/leaderboard_scores",
             params={
-                "select": "nickname,score",
-                "order": "score.desc,created_at.asc",
+                "select": "nickname,score,duration_ms",
+                "order": "score.desc,duration_ms.asc.nullslast,created_at.asc",
                 "limit": 3,
             },
             headers={

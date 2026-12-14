@@ -356,7 +356,7 @@ def render_round_3():
     st.subheader("Danh mục các gói bảo hiểm:")
     for pkg in products:
         cost = calculate_package_cost(pkg, assets)
-        label = f"{pkg['name']} ({pkg.get('provider', 'Bảo hiểm')}) — Phí: {cost:,.2f} triệu/năm"
+        label = f"{pkg['name']} ({pkg.get('provider', 'Bảo hiểm')}) — Phí: {cost:,.4f} triệu/năm"
         if st.checkbox(label, key=f"r3_pkg_{pkg['id']}", disabled=round_scored):
             selected_ids.append(pkg["id"])
         st.caption(f"Nhóm bảo vệ: **{pkg.get('target_group', pkg.get('category', ''))}** | {pkg.get('benefits', '')}")
@@ -373,7 +373,7 @@ def render_round_3():
 
     if "r3_result" in st.session_state:
         score, total_cost, feedback = st.session_state.r3_result
-        st.subheader(f"KẾT QUẢ ROUND 3: {score} / 50 ĐIỂM (Tổng phí: {total_cost:,.2f} triệu đồng)")
+        st.subheader(f"KẾT QUẢ ROUND 3: {score} / 50 ĐIỂM (Tổng phí: {total_cost:,.4f} triệu đồng)")
         for level, msg in feedback:
             getattr(st, level)(msg)
 

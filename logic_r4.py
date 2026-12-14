@@ -8,6 +8,8 @@ CLAIM_DECISION_OPTIONS = [
 
 import re
 
+from vehicle_utils import detect_vehicle_subtype
+
 def _parse_deductible(raw_val, damage_amount: float) -> float:
     """Chuyển đổi mức miễn thường từ số hoặc chuỗi mô tả (VD: '10% - 20%...') sang số tiền cụ thể."""
     if isinstance(raw_val, (int, float)):
@@ -131,10 +133,7 @@ CLAIM_DECISION_OPTIONS = [
 
 
 def _detect_vehicle_subtype(asset_name: str) -> str:
-    name_lower = asset_name.lower()
-    if any(k in name_lower for k in ["ô tô", "o to", "xe hơi", "xe hoi", "vios", "mazda", "civic", "suv", "sedan", "vf"]):
-        return "car"
-    return "motorbike"
+    return detect_vehicle_subtype(asset_name)
 
 
 def _find_matching_policies(asset: dict, purchased_packages: list):

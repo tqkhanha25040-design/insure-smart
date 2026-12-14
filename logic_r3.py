@@ -1,6 +1,8 @@
 import json
 import os
 
+from vehicle_utils import detect_vehicle_subtype
+
 
 def _load_products() -> list:
     json_path = os.path.join(os.path.dirname(__file__), "insurance_products.json")
@@ -22,15 +24,10 @@ def _norm_cat(cat: str) -> str:
 def _detect_vehicle_subtypes(assets: list) -> set:
     """Xác định người chơi đang sở hữu xe máy (motorbike) hay ô tô (car)."""
     subtypes = set()
-    car_kws = ["ô tô", "o to", "oto", "xe hơi", "sedan", "suv", "4 chỗ", "5 chỗ", "7 chỗ", "toyota", "mazda", "hyundai", "kia", "mercedes", "bmw", "vinfast vf"]
     for a in assets:
         if _norm_cat(a.get("group", a.get("category", ""))) != "Phương tiện di chuyển":
             continue
-        name_lower = str(a.get("name", "")).lower()
-        if any(k in name_lower for k in car_kws):
-            subtypes.add("car")
-        else:
-            subtypes.add("motorbike")
+        subtypes.add(detect_vehicle_subtype(a.get("name", "")))
     return subtypes
 
 
@@ -72,27 +69,23 @@ def calculate_package_cost(package: dict, assets: list):
 
         # Nếu là bảo hiểm TNDS phương tiện, nhân với số lượng xe cùng loại
         if pkg_cat == "Phương tiện di chuyển" and sub_type in ("car", "motorbike"):
-            car_kws = ["ô tô", "o to", "oto", "xe hơi", "sedan", "suv", "4 chỗ", "5 chỗ", "7 chỗ", "toyota", "mazda", "hyundai", "kia", "mercedes", "bmw", "vinfast vf"]
             count = 0
             for a in assets:
                 if _norm_cat(a.get("group", a.get("category", ""))) != "Phương tiện di chuyển":
                     continue
-                is_car = any(k in str(a.get("name", "")).lower() for k in car_kws)
-                if (sub_type == "car" and is_car) or (sub_type == "motorbike" and not is_car):
+                if detect_vehicle_subtype(a.get("name", "")) == sub_type:
                     count += 1
             return round(fixed_val * max(count, 1), 4)
 
         return round(fixed_val, 4)
 
     # 2. Phí tính theo % giá trị nhóm tài sản (đơn vị triệu đồng)
-    car_kws = ["ô tô", "o to", "oto", "xe hơi", "sedan", "suv", "4 chỗ", "5 chỗ", "7 chỗ", "toyota", "mazda", "hyundai", "kia", "mercedes", "bmw", "vinfast vf"]
     base_value = 0.0
     for a in assets:
         if _norm_cat(a.get("group", a.get("category", ""))) != pkg_cat:
             continue
         if pkg_cat == "Phương tiện di chuyển" and sub_type in ("car", "motorbike"):
-            is_car = any(k in str(a.get("name", "")).lower() for k in car_kws)
-            if (sub_type == "car" and not is_car) or (sub_type == "motorbike" and is_car):
+            if detect_vehicle_subtype(a.get("name", "")) != sub_type:
                 continue
         base_value += float(a.get("value", 0))
 
@@ -101,9 +94,7 @@ def calculate_package_cost(package: dict, assets: list):
     else:
         rate = float(package.get("rate", 0.015))
 
-    # Mức phí tối thiểu thực tế: 0.30 triệu (300.000đ) cho nhà ở, 0.15 triệu (150.000đ) cho nhóm khác
-    min_fee = 0.30 if pkg_cat == "Nhà ở và tài sản trong nhà" else 0.15
-    cost = round(max(base_value * rate, min_fee), 3)
+    cost = round(base_value * rate, 4)
     return cost
 
 
@@ -119,47 +110,62 @@ def evaluate_round_3(assets: list, selected_ids: list, budget: float):
         tier = str(pkg.get("tier", "")).lower()
         return any(k in tier for k in ["toàn diện", "vật chất", "tự nguyện", "comprehensive"])
 
-    relevant_essential_ids = {
-        pkg["id"] for pkg in products
+    def _coverage_group(pkg: dict) -> tuple[str, str]:
+        category = _norm_cat(pkg.get("category") or pkg.get("target_group", ""))
+        sub_type = pkg.get("sub_type", "all")
+        if category == "Phương tiện di chuyển" and sub_type in ("car", "motorbike"):
+            return category, sub_type
+        return category, "all"
+
+    relevant_essential_groups = {
+        _coverage_group(pkg) for pkg in products
         if _is_essential(pkg) and _is_package_applicable(pkg, assets)
     }
-    relevant_comp_ids = {
-        pkg["id"] for pkg in products
+    relevant_comp_groups = {
+        _coverage_group(pkg) for pkg in products
         if _is_comprehensive(pkg) and _is_package_applicable(pkg, assets)
     }
 
     selected_set = set(selected_ids)
     selected_packages = [pkg for pkg in products if pkg["id"] in selected_set]
-    total_cost = round(sum(calculate_package_cost(pkg, assets) for pkg in selected_packages), 3)
+    total_cost = round(sum(calculate_package_cost(pkg, assets) for pkg in selected_packages), 4)
 
     score = 0.0
     feedback = []
 
     # 1. Điểm bao phủ gói thiết yếu / bắt buộc (35 điểm)
-    if relevant_essential_ids:
-        matched_ess = len(selected_set & relevant_essential_ids)
-        essential_score = (matched_ess / len(relevant_essential_ids)) * 35.0
+    selected_essential_groups = {
+        _coverage_group(pkg) for pkg in selected_packages
+        if _is_essential(pkg) and _is_package_applicable(pkg, assets)
+    }
+    if relevant_essential_groups:
+        matched_ess = len(selected_essential_groups & relevant_essential_groups)
+        essential_score = (matched_ess / len(relevant_essential_groups)) * 35.0
         score += essential_score
-        if matched_ess == len(relevant_essential_ids):
+        if matched_ess == len(relevant_essential_groups):
             feedback.append(("success", f"Đã chọn đủ gói bảo hiểm thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm)."))
         elif matched_ess:
-            feedback.append(("warning", f"Đã chọn {matched_ess}/{len(relevant_essential_ids)} gói thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm); vẫn còn thiếu gói cho một số tài sản."))
+            feedback.append(("warning", f"Đã chọn {matched_ess}/{len(relevant_essential_groups)} nhóm tài sản có gói thiết yếu / bắt buộc ({essential_score:.1f}/35 điểm); vẫn còn thiếu gói phù hợp."))
         else:
-            feedback.append(("warning", f"Chưa chọn gói bảo hiểm thiết yếu / bắt buộc (0/35 điểm); còn thiếu {len(relevant_essential_ids)} gói phù hợp."))
+            feedback.append(("warning", f"Chưa chọn gói bảo hiểm thiết yếu / bắt buộc (0/35 điểm); còn thiếu {len(relevant_essential_groups)} nhóm tài sản có gói phù hợp."))
     else:
         feedback.append(("info", "Danh mục tài sản không có gói thiết yếu / bắt buộc phù hợp; mục này không được cộng điểm."))
 
     # 2. Điểm bảo vệ toàn diện / vật chất (15 điểm)
-    if relevant_comp_ids:
-        matched_comp = len(selected_set & relevant_comp_ids)
-        comprehensive_score = (matched_comp / len(relevant_comp_ids)) * 15.0
+    selected_comp_groups = {
+        _coverage_group(pkg) for pkg in selected_packages
+        if _is_comprehensive(pkg) and _is_package_applicable(pkg, assets)
+    }
+    if relevant_comp_groups:
+        matched_comp = len(selected_comp_groups & relevant_comp_groups)
+        comprehensive_score = (matched_comp / len(relevant_comp_groups)) * 15.0
         score += comprehensive_score
-        if matched_comp == len(relevant_comp_ids):
+        if matched_comp == len(relevant_comp_groups):
             feedback.append(("success", f"Đã chọn đủ gói bảo vệ thiệt hại vật chất phù hợp ({comprehensive_score:.1f}/15 điểm)."))
         elif matched_comp > 0:
-            feedback.append(("warning", f"Đã chọn {matched_comp}/{len(relevant_comp_ids)} gói bảo vệ vật chất ({comprehensive_score:.1f}/15 điểm); vẫn còn thiếu gói phù hợp cho một số tài sản."))
+            feedback.append(("warning", f"Đã chọn gói bảo vệ vật chất cho {matched_comp}/{len(relevant_comp_groups)} nhóm tài sản ({comprehensive_score:.1f}/15 điểm); vẫn còn thiếu gói phù hợp cho một số nhóm."))
         else:
-            feedback.append(("info", f"Chưa chọn gói bảo vệ thiệt hại vật chất phù hợp (0/15 điểm); còn thiếu {len(relevant_comp_ids)} gói."))
+            feedback.append(("info", f"Chưa chọn gói bảo vệ thiệt hại vật chất phù hợp (0/15 điểm); còn thiếu {len(relevant_comp_groups)} nhóm tài sản."))
     else:
         feedback.append(("info", "Danh mục tài sản không có gói bảo vệ vật chất phù hợp; mục này không được cộng điểm."))
 
@@ -178,13 +184,13 @@ def evaluate_round_3(assets: list, selected_ids: list, budget: float):
         if total_cost > budget:
             score -= 5.0
             budget_feedback.append(
-                f"Tổng phí ({total_cost:,.3f} triệu) vượt ngân sách ({budget:,.2f} triệu), bị trừ thêm 5 điểm"
+                f"Tổng phí ({total_cost:,.4f} triệu) vượt ngân sách ({budget:,.2f} triệu), bị trừ thêm 5 điểm"
             )
         if budget_feedback:
             level = "error" if total_cost > budget else "warning"
             feedback.append((level, "; ".join(budget_feedback) + "."))
         else:
-            feedback.append(("success", f"Các gói đã chọn phù hợp và nằm trong ngân sách ({total_cost:,.3f}/{budget:,.2f} triệu); không có điểm thưởng riêng cho mục này."))
+            feedback.append(("success", f"Các gói đã chọn phù hợp và nằm trong ngân sách ({total_cost:,.4f}/{budget:,.2f} triệu); không có điểm thưởng riêng cho mục này."))
 
     score = round(min(50.0, max(0.0, score)), 1)
     return score, total_cost, feedback

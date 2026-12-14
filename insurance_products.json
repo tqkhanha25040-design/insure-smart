@@ -105,16 +105,18 @@
     "exclusions": "Nhà bỏ trống quá 30 ngày liên tiếp; thiết bị điện hư hỏng do tự quá tải/đoản mạch nội bộ mà không phát sinh cháy nổ; chiến tranh, ô nhiễm phóng xạ."
   },
   {
-  "id": "moto_comprehensive_pti",
-  "name": "Bảo hiểm Thiệt hại Vật chất Xe máy (PTI)",
-  "category": "Phương tiện di chuyển",
-  "tier": "Comprehensive",
-  "sub_type": "motorbike",
-  "rate": 0.015,
-  "fixed_fee": 0.0,
-  "deductible": 0.30,
-  "deductible_text": "300.000 VNĐ/vụ tổn thất đối với Rủi ro A (cháy, nổ) và Rủi ro C (đâm va, thiên tai); 0 VNĐ/vụ đối với Rủi ro B (mất cắp, mất cướp toàn bộ xe).",
-  "benefits": "Bồi thường 100% giá trị thị trường của xe (tối đa bằng STBH) cho 3 nhóm rủi ro: (A) Cháy, nổ; (B) Mất cắp tại điểm giữ xe có phiếu, trộm cướp đột nhập có dấu vết cạy phá; (C) Đâm va, lật đổ, chìm rơi, thiên tai (bão, lũ, sét đánh) và vật thể bên ngoài rơi vào. Hỗ trợ chi phí cứu hộ, vận chuyển tối đa 10% STBH; bồi thường toàn bộ nếu thiệt hại từ 75% giá trị xe trở lên.",
-  "exclusions": "Hành vi cố ý gây thiệt hại, chiến tranh, khủng bố; đua xe, chở chất cháy nổ trái phép, tự ý độ/thay đổi linh kiện gây cháy nổ; mất cắp không có dấu vết cạy phá hoặc do lừa đảo; lái xe không bật đèn ban đêm, đi ngược chiều, vượt đèn đỏ, quá tốc độ từ 50% trở lên, không có GPLX, có nồng độ cồn/ma túy; hao mòn tự nhiên hoặc thiệt hại riêng săm, lốp, ắc quy, pin xe điện lắp đặt sai quy chuẩn."
-}
+    "id": "moto_comprehensive_pti",
+    "name": "Bảo hiểm Thiệt hại Vật chất Xe máy (PTI)",
+    "category": "Phương tiện di chuyển",
+    "sub_type": "motorbike",
+    "tier": "Comprehensive",
+    "target_protection": "Tài sản bản thân",
+    "fee_type": "percent",
+    "fixed_fee": 0.0,
+    "rate_percent": 1.5,
+    "deductible": 0.30,
+    "deductible_text": "300.000 VNĐ/vụ tổn thất đối với Rủi ro A (cháy, nổ) và Rủi ro C (đâm va, thiên tai); 0 VNĐ/vụ đối với Rủi ro B (mất cắp, mất cướp toàn bộ xe).",
+    "benefits": "Bồi thường 100% giá trị thị trường của xe (tối đa bằng STBH) cho 3 nhóm rủi ro: (A) Cháy, nổ; (B) Mất cắp tại điểm giữ xe có phiếu, trộm cướp đột nhập có dấu vết cạy phá; (C) Đâm va, lật đổ, chìm rơi, thiên tai (bão, lũ, sét đánh) và vật thể bên ngoài rơi vào. Hỗ trợ chi phí cứu hộ, vận chuyển tối đa 10% STBH; bồi thường toàn bộ nếu thiệt hại từ 75% giá trị xe trở lên.",
+    "exclusions": "Hành vi cố ý gây thiệt hại, chiến tranh, khủng bố; đua xe, chở chất cháy nổ trái phép, tự ý độ/thay đổi linh kiện gây cháy nổ; mất cắp không có dấu vết cạy phá hoặc do lừa đảo; lái xe không bật đèn ban đêm, đi ngược chiều, vượt đèn đỏ, quá tốc độ từ 50% trở lên, không có GPLX, có nồng độ cồn/ma túy; hao mòn tự nhiên hoặc thiệt hại riêng săm, lốp, ắc quy, pin xe điện lắp đặt sai quy chuẩn."
+  }
 ]

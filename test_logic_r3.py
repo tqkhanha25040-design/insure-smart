@@ -1,6 +1,19 @@
+import json
+from pathlib import Path
 import unittest
 
-from logic_r3 import calculate_round_3_budget, evaluate_round_3
+from logic_r3 import (
+    calculate_package_cost,
+    calculate_round_3_budget,
+    evaluate_round_3,
+)
+
+
+def load_products():
+    with Path(__file__).with_name("insurance_products.json").open(
+        encoding="utf-8"
+    ) as file:
+        return json.load(file)
 
 
 class Round3ScoringTests(unittest.TestCase):
@@ -66,6 +79,65 @@ class Round3ScoringTests(unittest.TestCase):
         self.assertEqual(score, 45)
         self.assertIn("bị trừ 5 điểm", feedback[2][1])
         self.assertEqual(len(feedback), 3)
+
+    def test_motorcycle_rates_follow_json_without_an_undocumented_minimum(self):
+        products = {product["id"]: product for product in load_products()}
+        small_motorbike = [
+            {
+                "name": "Xe mô tô",
+                "group": products["moto_comprehensive_pti"]["category"],
+                "value": 5,
+            }
+        ]
+
+        self.assertEqual(
+            calculate_package_cost(
+                products["moto_comprehensive_pti"],
+                small_motorbike,
+            ),
+            0.075,
+        )
+        self.assertEqual(
+            calculate_package_cost(products["veh_tnds_moto"], small_motorbike),
+            0.066,
+        )
+
+    def test_one_of_two_house_comprehensive_alternatives_awards_full_points(self):
+        products = {product["id"]: product for product in load_products()}
+        house = [
+            {
+                "name": "Ngôi nhà",
+                "group": products["prop_pvi"]["category"],
+                "value": 500,
+            }
+        ]
+
+        score, _, _ = evaluate_round_3(house, ["prop_pvi"], 100)
+        score_with_both, _, _ = evaluate_round_3(
+            house,
+            ["prop_pvi", "prop_vbi"],
+            100,
+        )
+
+        self.assertEqual(score, 15)
+        self.assertEqual(score_with_both, 15)
+
+    def test_basic_electronics_plan_keeps_essential_points(self):
+        screen_product = next(
+            product for product in load_products()
+            if product["id"] == "elec_screen"
+        )
+        phone = [
+            {
+                "name": "iPhone",
+                "group": screen_product["category"],
+                "value": 20,
+            }
+        ]
+
+        score, _, _ = evaluate_round_3(phone, ["elec_screen"], 100)
+
+        self.assertEqual(score, 35)
 
 
 if __name__ == "__main__":

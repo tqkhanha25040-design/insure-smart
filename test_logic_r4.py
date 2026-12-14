@@ -4,6 +4,28 @@ from logic_r4 import generate_disaster_event
 
 
 class Round4CaseStudyTests(unittest.TestCase):
+    def test_mo_to_name_matches_motorcycle_policy(self):
+        asset = {
+            "name": "Xe mô tô",
+            "group": "Phương tiện di chuyển",
+            "value": 56,
+        }
+        motorcycle_policy = {
+            "name": "Bảo hiểm vật chất xe máy",
+            "category": "Phương tiện di chuyển",
+            "sub_type": "motorbike",
+            "tier": "Comprehensive",
+            "deductible": 0.3,
+        }
+
+        event = generate_disaster_event(
+            [asset],
+            [motorcycle_policy],
+            target_asset=asset,
+        )
+
+        self.assertEqual(event["status"], "COVERED")
+
     def test_event_uses_the_selected_asset(self):
         assets = [
             {

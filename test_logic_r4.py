@@ -55,6 +55,21 @@ class Round4CaseStudyTests(unittest.TestCase):
         self.assertEqual(vbi_event["status"], "COVERED")
         self.assertEqual(vbi_event["deductible"], 2)
 
+    def test_basic_electronics_policy_covers_own_asset_damage(self):
+        policy = next(
+            product for product in load_insurance_products()
+            if product["id"] == "electronics_baominh_0306"
+        )
+        asset = {
+            "name": "Laptop Dell",
+            "group": "Thiết bị công nghệ và điện tử",
+            "value": 20,
+        }
+
+        event = generate_disaster_event([asset], [policy], target_asset=asset)
+
+        self.assertEqual(event["status"], "COVERED")
+
     def test_event_uses_the_selected_asset(self):
         assets = [
             {

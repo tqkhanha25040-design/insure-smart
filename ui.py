@@ -362,13 +362,19 @@ def render_round_3():
     st.subheader("Danh mục các gói bảo hiểm:")
     for pkg in products:
         cost = calculate_package_cost(pkg, assets)
+        benefits = pkg.get("benefits", "")
+        if isinstance(benefits, list):
+            benefits = " • ".join(benefits)
         label = (
             f"{pkg['name']} ({pkg.get('provider', 'Bảo hiểm')}) — "
             f"Phí: {format_round_3_amount(cost)} triệu/năm"
         )
         if st.checkbox(label, key=f"r3_pkg_{pkg['id']}", disabled=round_scored):
             selected_ids.append(pkg["id"])
-        st.caption(f"Nhóm bảo vệ: **{pkg.get('target_group', pkg.get('category', ''))}** | {pkg.get('benefits', '')}")
+        st.caption(
+            f"Nhóm bảo vệ: **{pkg.get('target_group', pkg.get('category', ''))}** | "
+            f"{benefits}"
+        )
         st.divider()
 
     if st.button("Hoàn tất & Chấm điểm Round 3", type="primary", disabled=round_scored):

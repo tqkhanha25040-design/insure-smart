@@ -176,7 +176,11 @@ def _find_matching_policies(asset: dict, purchased_packages: list):
                     continue
 
         tier = (pkg.get("tier") or "").lower()
-        if tier in ("comprehensive", "toàn diện", "tự nguyện"):
+        protection = str(pkg.get("target_protection", "")).lower()
+        if (
+            tier in ("comprehensive", "toàn diện", "tự nguyện")
+            or "tài sản bản thân" in protection
+        ):
             matched_comp = pkg
         else:
             matched_essential = pkg

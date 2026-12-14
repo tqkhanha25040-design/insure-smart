@@ -155,22 +155,82 @@ class Round3ScoringTests(unittest.TestCase):
         self.assertEqual(score, 42.5)
         self.assertTrue(any("trung bình" in message for _, message in feedback))
 
-    def test_basic_electronics_plan_keeps_essential_points(self):
-        screen_product = next(
-            product for product in load_products()
-            if product["id"] == "elec_screen"
-        )
+    def test_electronics_package_scores_follow_the_requested_quality_rules(self):
+        products = {product["id"]: product for product in load_products()}
         phone = [
             {
                 "name": "iPhone",
-                "group": screen_product["category"],
+                "group": products["electronics_baominh_0306"]["category"],
                 "value": 20,
             }
         ]
 
-        score, _, _ = evaluate_round_3(phone, ["elec_screen"], 100)
+        baoviet_score, _, _ = evaluate_round_3(
+            phone, ["electronics_baoviet_415"], 100
+        )
+        baominh_score, _, _ = evaluate_round_3(
+            phone, ["electronics_baominh_0306"], 100
+        )
+        both_score, _, _ = evaluate_round_3(
+            phone,
+            ["electronics_baominh_0306", "electronics_baoviet_415"],
+            100,
+        )
 
-        self.assertEqual(score, 35)
+        self.assertEqual(baoviet_score, 50)
+        self.assertEqual(baominh_score, 48)
+        self.assertEqual(both_score, 35)
+
+    def test_electronics_scoring_remains_separate_in_a_mixed_asset_portfolio(self):
+        assets = [
+            {
+                "name": "iPhone",
+                "group": "Thiết bị công nghệ và điện tử",
+                "value": 20,
+            },
+            {
+                "name": "Xe máy Honda Vision",
+                "group": "Phương tiện di chuyển",
+                "value": 56,
+            },
+        ]
+        _, budget = calculate_round_3_budget(assets)
+
+        score, _, feedback = evaluate_round_3(
+            assets,
+            ["electronics_baoviet_415", "veh_tnds_moto"],
+            budget,
+        )
+
+        self.assertEqual(score, 42.5)
+        self.assertTrue(
+            any("thiết bị điện tử: 50.0/50" in message for _, message in feedback)
+        )
+
+    def test_replacement_electronics_rates_use_decimal_rate_values(self):
+        products = {product["id"]: product for product in load_products()}
+        phone = [
+            {
+                "name": "iPhone",
+                "group": products["electronics_baominh_0306"]["category"],
+                "value": 20,
+            }
+        ]
+
+        self.assertEqual(
+            calculate_package_cost(
+                products["electronics_baominh_0306"],
+                phone,
+            ),
+            0.7,
+        )
+        self.assertEqual(
+            calculate_package_cost(
+                products["electronics_baoviet_415"],
+                phone,
+            ),
+            0.9,
+        )
 
 
 if __name__ == "__main__":

@@ -280,6 +280,77 @@ def _evaluate_house_round_3(
     return round(min(50.0, max(0.0, score)), 1), total_cost, feedback
 
 
+def _evaluate_electronics_round_3(
+    assets: list,
+    selected_ids: list,
+    budget: float,
+    products: list,
+) -> tuple[float, float, list]:
+    selected_set = set(selected_ids)
+    selected_packages = [package for package in products if package["id"] in selected_set]
+    applicable_electronics_ids = {
+        package["id"] for package in selected_packages
+        if package["id"] in {
+            "electronics_baominh_0306",
+            "electronics_baoviet_415",
+        }
+        and _is_package_applicable(package, assets)
+    }
+    total_cost = round(
+        sum(calculate_package_cost(package, assets) for package in selected_packages),
+        4,
+    )
+
+    baominh_selected = "electronics_baominh_0306" in applicable_electronics_ids
+    baoviet_selected = "electronics_baoviet_415" in applicable_electronics_ids
+    if baominh_selected and baoviet_selected:
+        score = 35.0
+        feedback = [("warning", "Chọn cả Bảo Minh và Bảo Việt: 35/50 điểm do trùng phạm vi bảo vệ.")]
+    elif baoviet_selected:
+        score = 50.0
+        feedback = [("success", "Chỉ chọn Bảo Việt: 50/50 điểm.")]
+    elif baominh_selected:
+        score = 48.0
+        feedback = [("success", "Chỉ chọn Bảo Minh: 48/50 điểm.")]
+    else:
+        score = 0.0
+        feedback = [("warning", "Chưa chọn gói bảo hiểm thiết bị điện tử phù hợp (0/50 điểm).")]
+
+    wrong_packages = [
+        package for package in selected_packages
+        if not _is_package_applicable(package, assets)
+    ]
+    wrong_penalty = min(10.0, 5.0 * len(wrong_packages))
+    score -= wrong_penalty
+    if wrong_packages:
+        feedback.append(
+            ("error", f"Chọn {len(wrong_packages)} gói không phù hợp, bị trừ {wrong_penalty:.0f} điểm.")
+        )
+
+    if not selected_packages:
+        feedback.append(("warning", "Bạn chưa chọn gói nào; không được cộng điểm ngân sách."))
+    elif total_cost > budget:
+        score -= 5.0
+        feedback.append(
+            (
+                "error",
+                f"Tổng phí ({format_round_3_amount(total_cost)} triệu) vượt "
+                f"ngân sách ({format_round_3_amount(budget)} triệu), bị trừ thêm 5 điểm.",
+            )
+        )
+    else:
+        feedback.append(
+            (
+                "success",
+                "Các gói phù hợp và nằm trong ngân sách "
+                f"({format_round_3_amount(total_cost)}/"
+                f"{format_round_3_amount(budget)} triệu).",
+            )
+        )
+
+    return round(min(50.0, max(0.0, score)), 1), total_cost, feedback
+
+
 def evaluate_round_3(assets: list, selected_ids: list, budget: float):
     products = _load_products()
     home_assets = [
@@ -287,13 +358,71 @@ def evaluate_round_3(assets: list, selected_ids: list, budget: float):
         if _norm_cat(asset.get("group", asset.get("category", "")))
         == "Nhà ở và tài sản trong nhà"
     ]
+    electronics_assets = [
+        asset for asset in assets
+        if _norm_cat(asset.get("group", asset.get("category", "")))
+        == "Thiết bị công nghệ và điện tử"
+    ]
     other_assets = [
         asset for asset in assets
         if _norm_cat(asset.get("group", asset.get("category", "")))
         != "Nhà ở và tài sản trong nhà"
     ]
 
+    if electronics_assets and len(electronics_assets) < len(assets):
+        electronics_product_ids = {
+            package["id"] for package in products
+            if _norm_cat(package.get("category") or package.get("target_group", ""))
+            == "Thiết bị công nghệ và điện tử"
+        }
+        electronics_selected_ids = [
+            package_id for package_id in selected_ids
+            if package_id in electronics_product_ids
+        ]
+        other_selected_ids = [
+            package_id for package_id in selected_ids
+            if package_id not in electronics_product_ids
+        ]
+        _, electronics_budget = calculate_round_3_budget(electronics_assets)
+        other_portfolio_assets = [
+            asset for asset in assets
+            if _norm_cat(asset.get("group", asset.get("category", "")))
+            != "Thiết bị công nghệ và điện tử"
+        ]
+        _, other_budget = calculate_round_3_budget(other_portfolio_assets)
+        electronics_score, _, electronics_feedback = _evaluate_electronics_round_3(
+            electronics_assets,
+            electronics_selected_ids,
+            electronics_budget,
+            products,
+        )
+        other_score, _, other_feedback = evaluate_round_3(
+            other_portfolio_assets,
+            other_selected_ids,
+            other_budget,
+        )
+        selected_set = set(selected_ids)
+        selected_packages = [
+            package for package in products
+            if package["id"] in selected_set
+        ]
+        total_cost = round(
+            sum(calculate_package_cost(package, assets) for package in selected_packages),
+            4,
+        )
+        score = round((electronics_score + other_score) / 2.0, 1)
+        feedback = [
+            ("info", f"Điểm phần thiết bị điện tử: {electronics_score}/50."),
+            *electronics_feedback,
+            ("info", f"Điểm phần tài sản khác: {other_score}/50."),
+            *other_feedback,
+            ("success", f"Điểm Round 3 là trung bình hai phần: {score}/50."),
+        ]
+        return score, total_cost, feedback
+
     if not home_assets:
+        if electronics_assets and len(electronics_assets) == len(assets):
+            return _evaluate_electronics_round_3(assets, selected_ids, budget, products)
         return _evaluate_standard_round_3(assets, selected_ids, budget, products)
 
     if not other_assets:
@@ -321,12 +450,20 @@ def evaluate_round_3(assets: list, selected_ids: list, budget: float):
         house_budget,
         products,
     )
-    other_score, _, other_feedback = _evaluate_standard_round_3(
-        other_assets,
-        other_selected_ids,
-        other_budget,
-        products,
-    )
+    if electronics_assets and len(electronics_assets) == len(other_assets):
+        other_score, _, other_feedback = _evaluate_electronics_round_3(
+            other_assets,
+            other_selected_ids,
+            other_budget,
+            products,
+        )
+    else:
+        other_score, _, other_feedback = _evaluate_standard_round_3(
+            other_assets,
+            other_selected_ids,
+            other_budget,
+            products,
+        )
 
     selected_set = set(selected_ids)
     selected_packages = [

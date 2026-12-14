@@ -45,34 +45,52 @@
     "exclusions": "Lái xe có nồng độ cồn/chất kích thích, không có GPLX hoặc hết hạn Đăng kiểm; cố ý khởi động lại máy khi xe đã ngập nước; hao mòn tự nhiên; mất cắp bộ phận riêng lẻ (nếu không mua bổ sung)."
   },
   {
-    "id": "elec_screen",
+    "id": "electronics_baominh_0306",
     "category": "Thiết bị công nghệ và điện tử",
     "sub_type": "all",
-    "name": "Bảo hiểm Rơi vỡ / Thiệt hại Màn hình Điện thoại (BIC / MSIG)",
+    "name": "Quy tắc Bảo hiểm Thiết bị Điện tử (Bảo Minh)",
     "tier": "Cơ bản",
     "target_protection": "Tài sản bản thân",
-    "fee_type": "fixed",
-    "fixed_fee": 250000,
-    "rate_percent": 0.0,
-    "max_coverage_text": "Chi phí thay màn hình thực tế (Tối đa 1.000.000 - 2.000.000 VNĐ/vụ)",
-    "deductible": "Khấu trừ trực tiếp theo Giấy chứng nhận bảo hiểm",
-    "benefits": "Bồi thường 01 lần chi phí thay thế màn hình chính hãng bị nứt vỡ, hỏng cảm ứng, chảy mực do tai nạn bất ngờ (rơi rớt, va đập, cấn đè, hỏa hoạn).",
-    "exclusions": "Trầy xước thẩm mỹ không ảnh hưởng hiển thị/cảm ứng; thiệt hại do ngấm chất lỏng/vào nước; hư hỏng các bộ phận khác (pin, camera, mainboard)."
+    "rate": 0.035,
+    "fixed_fee": 0,
+    "deductible": "Mức khấu trừ theo Bản tóm lược hợp đồng (chỉ chịu 1 mức cao nhất nếu nhiều hạng mục tổn thất)",
+    "max_coverage": "Theo tổng số tiền bảo hiểm (giá trị thay thế mới) ghi trên Bản tóm lược hợp đồng",
+    "benefits": [
+      "Phần I: Bồi thường thiệt hại vật chất bất ngờ khi thiết bị đang hoạt động, nghỉ, tháo dỡ bảo dưỡng hoặc di chuyển nội bộ.",
+      "Phần II: Bồi thường thay thế phương tiện lưu trữ dữ liệu ngoại vi (EDM) mới và chi phí khôi phục dữ liệu trong 12 tháng.",
+      "Phần III: Bồi thường chi phí gia tăng (thuê thiết bị thay thế, nhân công, vận chuyển) khi thiết bị EDP bị gián đoạn hoạt động."
+    ],
+    "exclusions": [
+      "Thiên tai lớn: động đất, núi lửa, sóng thần, lốc xoáy, gió giật và bão mạnh từ cấp 8 trở lên.",
+      "Tổn thất do trộm cắp, lỗi có sẵn, hao mòn tự nhiên, gián đoạn điện/nước/khí ga.",
+      "Bộ phận tiêu hao (bóng đèn, cầu chì, dây curoa, dầu bôi trơn...) và lỗi thẩm mỹ (trầy xước sơn, tráng men).",
+      "Xóa dữ liệu vô ý, mất dữ liệu do từ trường; thông báo tổn thất muộn quá 14 ngày."
+    ],
+    "description": "Bảo vệ thiệt hại vật chất, dữ liệu ngoại vi (EDM) và chi phí thuê thiết bị thay thế (EDP); loại trừ lốc xoáy, gió giật, bão từ cấp 8 trở lên và trộm cắp."
   },
   {
-    "id": "elec_full",
+    "id": "electronics_baoviet_415",
     "category": "Thiết bị công nghệ và điện tử",
     "sub_type": "all",
-    "name": "Bảo hiểm Thiết bị Di động Toàn diện (PTI / BSH / PJICO)",
+    "name": "Đơn Bảo hiểm Thiết bị Điện tử (Bảo Việt - QĐ 415)",
     "tier": "Toàn diện",
     "target_protection": "Tài sản bản thân",
-    "fee_type": "percent",
+    "rate": 0.045,
     "fixed_fee": 0,
-    "rate_percent": 4.0,
-    "max_coverage_text": "100% Giá trị thiết bị (Sửa chữa hoặc đổi máy tương đương)",
-    "deductible": "10% - 20% giá trị bồi thường mỗi sự cố",
-    "benefits": "Bảo vệ toàn diện phần cứng (vỏ, màn hình, bo mạch) trước rủi ro rơi rớt, va đập mạnh, cháy nổ, ngấm nước ngẫu nhiên; sửa chữa linh kiện chính hãng tại trung tâm ủy quyền.",
-    "exclusions": "Mất cắp không có dấu hiệu đột nhập/bạo lực (bỏ quên); hao mòn tự nhiên, trầy xước ngoài vỏ; bẻ khóa phần mềm (jailbreak/root); mất dữ liệu và phụ kiện."
+    "deductible": "Mức khấu trừ theo GCNBH (chỉ áp dụng 1 mức cao nhất cho nhiều hạng mục trong cùng sự cố)",
+    "max_coverage": "Theo tổng số tiền bảo hiểm (chi phí thay thế mới cùng chủng loại, công suất) ghi trên GCNBH",
+    "benefits": [
+      "Phần 1: Bồi thường thiệt hại vật chất bất ngờ và không lường trước (chịu được bão tới cấp 9) khi hoạt động, bảo dưỡng hoặc di chuyển nội bộ.",
+      "Phần 2: Bồi thường thay thế thiết bị lưu trữ dữ liệu ngoài (EDM) và khôi phục thông tin bị mất trong vòng 12 tháng.",
+      "Phần 3: Bồi thường chi phí hoạt động gia tăng (thuê thiết bị EDP thay thế, nhân công, vận chuyển) khi hệ thống bị gián đoạn."
+    ],
+    "exclusions": [
+      "Động đất, núi lửa, sóng thần và bão từ cấp 10 trở lên theo thang Beaufort.",
+      "Thiệt hại do trộm cắp, khuyết tật sẵn có, hao mòn tự nhiên, gián đoạn điện/nước/khí ga.",
+      "Bộ phận tiêu hao (bóng đèn, cầu chì, ruy-băng, dây đai, đồ thủy tinh/sành/sứ...) và trầy xước thẩm mỹ.",
+      "Lập trình/xóa dữ liệu sai, mất dữ liệu do từ trường; thông báo tổn thất quá 14 ngày."
+    ],
+    "description": "Bảo vệ toàn diện thiết bị điện tử, lưu trữ dữ liệu ngoài và chi phí hoạt động gia tăng; phạm vi thiên tai rộng hơn (chỉ loại trừ bão từ cấp 10 trở lên)."
   },
   {
     "id": "prop_pvi",

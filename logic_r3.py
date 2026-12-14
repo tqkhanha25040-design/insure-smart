@@ -45,6 +45,10 @@ def _is_package_applicable(pkg: dict, assets: list) -> bool:
     return True
 
 
+def format_round_3_amount(value: float) -> str:
+    return f"{value:,.4f}".rstrip("0").rstrip(".")
+
+
 def calculate_round_3_budget(assets: list):
     """Cấp ngân sách bảo hiểm bằng 10% tổng giá trị tài sản (đơn vị triệu đồng)."""
     total_asset_value = sum(float(a.get("value", 0)) for a in assets)
@@ -184,13 +188,22 @@ def evaluate_round_3(assets: list, selected_ids: list, budget: float):
         if total_cost > budget:
             score -= 5.0
             budget_feedback.append(
-                f"Tổng phí ({total_cost:,.4f} triệu) vượt ngân sách ({budget:,.2f} triệu), bị trừ thêm 5 điểm"
+                f"Tổng phí ({format_round_3_amount(total_cost)} triệu) vượt ngân sách "
+                f"({format_round_3_amount(budget)} triệu), bị trừ thêm 5 điểm"
             )
         if budget_feedback:
             level = "error" if total_cost > budget else "warning"
             feedback.append((level, "; ".join(budget_feedback) + "."))
         else:
-            feedback.append(("success", f"Các gói đã chọn phù hợp và nằm trong ngân sách ({total_cost:,.4f}/{budget:,.2f} triệu); không có điểm thưởng riêng cho mục này."))
+            feedback.append(
+                (
+                    "success",
+                    "Các gói đã chọn phù hợp và nằm trong ngân sách "
+                    f"({format_round_3_amount(total_cost)}/"
+                    f"{format_round_3_amount(budget)} triệu); "
+                    "không có điểm thưởng riêng cho mục này.",
+                )
+            )
 
     score = round(min(50.0, max(0.0, score)), 1)
     return score, total_cost, feedback

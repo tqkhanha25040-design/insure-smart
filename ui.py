@@ -28,6 +28,7 @@ from logic_r3 import (
     calculate_round_3_budget,
     calculate_package_cost,
     evaluate_round_3,
+    format_round_3_amount,
 )
 from logic_r4 import (
     generate_disaster_event,
@@ -344,8 +345,9 @@ def render_round_3():
     ) or "Chưa có tài sản được khai báo"
 
     st.info(
-        f"Tổng giá trị tài sản khai báo: **{total_val:,.2f} triệu đồng** | "
-        f"Ngân sách bảo hiểm được cấp (10%): **{budget:,.2f} triệu đồng/năm**\n\n"
+        f"Tổng giá trị tài sản khai báo: **{format_round_3_amount(total_val)} triệu đồng** | "
+        f"Ngân sách bảo hiểm được cấp (10%): "
+        f"**{format_round_3_amount(budget)} triệu đồng/năm**\n\n"
         f"**Tài sản liên quan:** {related_assets}"
     )
 
@@ -356,7 +358,10 @@ def render_round_3():
     st.subheader("Danh mục các gói bảo hiểm:")
     for pkg in products:
         cost = calculate_package_cost(pkg, assets)
-        label = f"{pkg['name']} ({pkg.get('provider', 'Bảo hiểm')}) — Phí: {cost:,.4f} triệu/năm"
+        label = (
+            f"{pkg['name']} ({pkg.get('provider', 'Bảo hiểm')}) — "
+            f"Phí: {format_round_3_amount(cost)} triệu/năm"
+        )
         if st.checkbox(label, key=f"r3_pkg_{pkg['id']}", disabled=round_scored):
             selected_ids.append(pkg["id"])
         st.caption(f"Nhóm bảo vệ: **{pkg.get('target_group', pkg.get('category', ''))}** | {pkg.get('benefits', '')}")
@@ -373,7 +378,10 @@ def render_round_3():
 
     if "r3_result" in st.session_state:
         score, total_cost, feedback = st.session_state.r3_result
-        st.subheader(f"KẾT QUẢ ROUND 3: {score} / 50 ĐIỂM (Tổng phí: {total_cost:,.4f} triệu đồng)")
+        st.subheader(
+            f"KẾT QUẢ ROUND 3: {score} / 50 ĐIỂM "
+            f"(Tổng phí: {format_round_3_amount(total_cost)} triệu đồng)"
+        )
         for level, msg in feedback:
             getattr(st, level)(msg)
 

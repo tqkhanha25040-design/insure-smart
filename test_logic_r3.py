@@ -6,6 +6,7 @@ from logic_r3 import (
     calculate_package_cost,
     calculate_round_3_budget,
     evaluate_round_3,
+    format_round_3_amount,
 )
 
 
@@ -29,6 +30,11 @@ class Round3ScoringTests(unittest.TestCase):
 
     def test_budget_is_ten_percent_of_asset_value(self):
         self.assertEqual(self.budget, 5.6)
+
+    def test_round_3_amounts_hide_unnecessary_trailing_zeros(self):
+        self.assertEqual(format_round_3_amount(560), "560")
+        self.assertEqual(format_round_3_amount(0.5600), "0.56")
+        self.assertEqual(format_round_3_amount(0.448), "0.448")
 
     def test_selecting_no_packages_awards_no_points(self):
         score, _, feedback = evaluate_round_3(self.assets, [], self.budget)
